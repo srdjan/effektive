@@ -83,6 +83,7 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 - The large input shows the selected function name. Its label is visually hidden.
 - The input accepts each function name and each button label. A rejected name turns muted and sets `aria-invalid`; the next keystroke clears both the mark and the message.
 - The submit button shows an inline SVG return arrow with a 2px `currentColor` stroke.
+- On wide containers (`>= 56rem`), the code pane and contract reading split `1.45fr` to `1fr` (`align-items: start`), so long Effect-TS lines stay readable and the three-row card does not stretch into empty space.
 - On a phone, the four choices form a 2 x 2 grid with 8px gaps.
 - `#contract-message` shows text only for an error. The contract reading is the live region.
 - A new choice fades the three contract rows together from 35% opacity in 150ms. The rows do not stagger, because a reader can choose again at once.
@@ -99,9 +100,13 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 ### Entry motion
 
-- Headings, first paragraphs, code figures, exercises, and chapter links animate once when they enter the viewport.
-- Each target stays hidden on screen until it enters, so it does not show for one frame before its animation starts. Print shows every target.
+- Below-the-fold headings, first paragraphs, code figures, exercises, and chapter links animate once when they enter the viewport. Above-the-fold targets render immediately at full contrast on load.
+- Each pending target stays hidden on screen until it enters, so it does not show for one frame before its animation starts. Print shows every target.
 - Targets that enter together stagger by 100ms in document order, up to 300ms. A target that enters alone starts at once.
+
+### Contents navigation
+
+- Both the sticky desktop contents and the open mobile contents use a bottom fade mask over extra bottom padding so readers see when more chapters sit below the fold without losing access to the final item on scroll.
 
 ### Tables
 

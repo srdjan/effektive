@@ -26,4 +26,4 @@ fi
 deno task --quiet stamp || exit 1
 # shellcheck disable=SC2086
 git add $pages || exit 1
-: > "$(git rev-parse --git-dir)/version-hook-staged"
+printf '%s\n' "$staged_version" > "$(git rev-parse --git-dir)/version-hook-staged"

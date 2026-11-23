@@ -4,6 +4,7 @@
   const keywordNames = new Set([
     "as",
     "boolean",
+    "borrow",
     "catch",
     "class",
     "const",
@@ -14,14 +15,20 @@
     "fail",
     "fails",
     "false",
+    "finally",
+    "from",
     "if",
     "import",
     "int",
     "match",
     "never",
     "new",
+    "null",
     "number",
+    "opaque",
     "provide",
+    "provider",
+    "provides",
     "pure",
     "readonly",
     "retry",
@@ -33,7 +40,9 @@
     "type",
     "typeof",
     "unknown",
+    "using",
     "void",
+    "where",
     "with",
   ]);
 
@@ -901,10 +910,12 @@ const activeNames = (): Effect.Effect<
           target.classList.add(kind);
         },
       );
-    }, { threshold: 0.08 });
+    }, { threshold: 0.01 });
 
-    // A pending target stays hidden, so it does not show for one frame before its animation starts.
+    // Only below-the-fold targets wait to enter; above-the-fold copy renders immediately at full contrast.
+    const fold = globalThis.innerHeight * 0.95;
     targets.forEach((target) => {
+      if (target.getBoundingClientRect().top < fold) return;
       target.classList.add("enter-pending");
       observer.observe(target);
     });
