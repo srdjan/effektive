@@ -83,7 +83,7 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 - The large input shows the selected function name. Its label is visually hidden.
 - The input accepts each function name and each button label. A rejected name turns muted and sets `aria-invalid`; the next keystroke clears both the mark and the message.
 - The submit button shows an inline SVG return arrow with a 2px `currentColor` stroke.
-- On wide containers (`>= 56rem`), the code pane and contract reading split `1.45fr` to `1fr` (`align-items: start`), so long Effect-TS lines stay readable and the three-row card does not stretch into empty space.
+- On wide containers (`>= 56rem`), the code pane and contract reading split `1.75fr` to `1fr` with a `32px` gap (`align-items: start`), so long Effect-TS lines (such as `Rename`) stay readable without horizontal clipping and the three-row card does not stretch into empty space.
 - On a phone, the four choices form a 2 x 2 grid with 8px gaps.
 - `#contract-message` shows text only for an error. The contract reading is the live region.
 - A new choice fades the three contract rows together from 35% opacity in 150ms. The rows do not stagger, because a reader can choose again at once.
@@ -107,6 +107,12 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 ### Contents navigation
 
 - Both the sticky desktop contents and the open mobile contents use a bottom fade mask over extra bottom padding so readers see when more chapters sit below the fold without losing access to the final item on scroll.
+- Inside `@media (hover: hover) and (pointer: fine)`, the desktop sticky sidebar (`.layout > .contents`) tightens link height (`min-height: 28px`, `padding-block: 3px`) and vertical rhythm (`padding-top: 24px`, `line-height: 1.35`, nested list margin `0 0 2px`, `.resources-title` `margin-top: 16px`, `.resource` `padding-block: 3px`) so more chapters fit in view at once. The mobile drawer (`.contents-menu .contents`) and coarse/touch pointers keep full 44px targets.
+
+### Change history
+
+- In the specification `#history` section, the newest four entries stay visible and older drafts and releases collapse into `<details class="history-archive">` under a subtle top divider and muted `--small` summary (keeping the 44px `summary` target).
+- Navigating to or loading a `#hash` target inside a closed `<details>` (such as `#compiler-reset`) opens ancestor `<details>` elements and scrolls to the target. Print expands `.history-archive` so every entry prints.
 
 ### Tables
 
@@ -117,7 +123,7 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 - Do not add taglines, helper text, or secondary labels. If a screen needs them to make sense, change the layout.
 - Give each fact one home. Before you remove a text, move any fact that occurs only there.
-- Keep every interactive target at least 44 by 44px, with 8px between adjacent targets. Links inside paragraphs are exempt.
+- Keep every interactive target at least 44 by 44px, with 8px between adjacent targets. Links inside paragraphs and desktop `.layout > .contents` links under `@media (hover: hover) and (pointer: fine)` (28px minimum height; touch/coarse pointers and the mobile drawer keep 44px) are exempt.
 - Anchor offset: only `html` sets `scroll-padding-top`. Do not add `scroll-margin-top` to sections; the two offsets add together.
 - Put hover rules inside `@media (hover: hover) and (pointer: fine)`.
 - Under `prefers-reduced-motion: reduce`, stop all motion, including comets, glow drift, and entry animation.

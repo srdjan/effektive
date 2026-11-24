@@ -885,6 +885,61 @@ const activeNames = (): Effect.Effect<
     schedule(between(3000, 6000));
   };
 
+  const setupDisclosureTargets = () => {
+    const openAncestors = (hash) => {
+      if (!hash || hash.length <= 1) return null;
+      let id;
+      try {
+        id = decodeURIComponent(hash.slice(1));
+      } catch {
+        return null;
+      }
+      const target = document.getElementById(id);
+      if (!target) return null;
+
+      let opened = false;
+      let disclosure = target.parentElement?.closest("details") ?? null;
+      while (disclosure) {
+        const summary = disclosure.querySelector(":scope > summary");
+        if (!summary?.contains(target) && !disclosure.open) {
+          disclosure.open = true;
+          opened = true;
+        }
+        disclosure = disclosure.parentElement?.closest("details") ?? null;
+      }
+      return opened ? target : null;
+    };
+
+    const reveal = (hash, behavior) => {
+      const target = openAncestors(hash);
+      if (target) target.scrollIntoView({ block: "start", behavior });
+    };
+
+    reveal(globalThis.location.hash, "instant");
+    globalThis.addEventListener("hashchange", () => {
+      reveal(globalThis.location.hash, "auto");
+    });
+    document.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey
+      ) return;
+      const link = event.target instanceof Element
+        ? event.target.closest("a[href]")
+        : null;
+      if (!link || !link.hash || link.hash.length <= 1) return;
+      if (
+        link.origin !== globalThis.location.origin ||
+        link.pathname !== globalThis.location.pathname ||
+        link.search !== globalThis.location.search
+      ) return;
+      const target = openAncestors(link.hash);
+      if (target && link.hash === globalThis.location.hash) {
+        target.scrollIntoView({ block: "start", behavior: "auto" });
+      }
+    });
+  };
+
   const setupEntryMotion = () => {
     if (!("IntersectionObserver" in globalThis)) return;
 
@@ -1034,6 +1089,7 @@ const activeNames = (): Effect.Effect<
   setupHeroGlow();
   setupHeroSpark();
   setupComets();
+  setupDisclosureTargets();
   setupEntryMotion();
   // The drawer is added last, so the entry motion does not animate its figure.
   setupSourceDrawer();

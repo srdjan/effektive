@@ -3,7 +3,7 @@
 // The harness reads the Effect-TS panels from public/index.html,
 // public/effektive-spec.html, and the contract explorer in public/site.js.
 // It builds one TypeScript file for each unit and runs `deno check` over all
-// units. See docs/plans/2026-10-16-effect-ts-tabs.md for the full contract.
+// units.
 //
 // Usage:
 //   deno run --allow-read --allow-write --allow-run typecheck/check.ts \
