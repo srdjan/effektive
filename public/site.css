@@ -196,6 +196,8 @@ td code, p code { font-size: .92em; overflow-wrap: anywhere; }
 .history-archive { margin-top: 24px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); padding-top: 8px; }
 .history-archive > summary { color: var(--muted); font-size: var(--small); }
 .history-archive > p:first-of-type { margin-top: 12px; }
+.history-archive p:target, .history-archive p[tabindex="-1"]:focus { border-left: 3px solid var(--accent); padding-left: 16px; }
+.history-archive p[tabindex="-1"]:focus { outline: none; }
 .section-nav { display: flex; justify-content: space-between; gap: 24px; margin-top: 48px; font-size: var(--small); }
 .section-nav a { padding-block: 11px; }
 .section-nav a + a { text-align: right; }
@@ -251,6 +253,7 @@ td code, p code { font-size: .92em; overflow-wrap: anywhere; }
   .layout > .contents a { min-height: 28px; padding-block: 3px; }
   .layout > .contents .resources-title { margin-top: 16px; }
   .layout > .contents .resource { padding-block: 3px; }
+  .history-archive > summary:hover { color: var(--ink); }
 }
 .button:focus-visible span { translate: 3px -3px; }
 .chapter-index a:focus-visible::before { transform: scaleX(1); }
@@ -367,9 +370,9 @@ td code, p code { font-size: .92em; overflow-wrap: anywhere; }
   .enter-pending { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .enter-heading { animation: contract-arrive 700ms var(--ease-out) var(--entry-delay, 0ms) both; }
-  .enter-copy { animation: quiet-arrive 600ms var(--ease-out) var(--entry-delay, 0ms) both; }
-  .enter-code { animation: source-arrive 800ms var(--ease-out) var(--entry-delay, 0ms) both; }
+  .enter-heading { animation: contract-arrive 420ms var(--ease-out) var(--entry-delay, 0ms) both; }
+  .enter-copy { animation: quiet-arrive 360ms var(--ease-out) var(--entry-delay, 0ms) both; }
+  .enter-code { animation: source-arrive 440ms var(--ease-out) var(--entry-delay, 0ms) both; }
   .hero::before { animation: hero-glow-drift 12s ease-in-out infinite alternate paused; }
   .hero.glow-visible::before { animation-play-state: running; }
   .hero-spark { animation: spark-arrive 850ms var(--ease-out) 360ms both; }
@@ -377,9 +380,9 @@ td code, p code { font-size: .92em; overflow-wrap: anywhere; }
   .hero h1 > span + span { animation-delay: 100ms; }
   .hero-bottom p, .hero-bottom .button { animation: quiet-arrive 850ms var(--ease-out) 200ms both; }
   .reference-hero h1 { animation: contract-arrive 900ms var(--ease-out) both; }
-  @keyframes contract-arrive { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes quiet-arrive { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes source-arrive { from { transform: translateX(16px) scale(.99); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes contract-arrive { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes quiet-arrive { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes source-arrive { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes hero-glow-drift { from { transform: translate(-40px, -16px); opacity: .55; } to { transform: translate(40px, 28px); opacity: 1; } }
   @keyframes spark-arrive { from { transform: rotate(-40deg) scale(.3); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
   @supports (animation-timeline: view()) {
@@ -413,6 +416,7 @@ td code, p code { font-size: .92em; overflow-wrap: anywhere; }
   .exercise { break-inside: avoid; }
   details::details-content { content-visibility: visible; }
   .exercise details:not([open]) > :not(summary), .history-archive:not([open]) > :not(summary) { display: block; }
+  .history-archive p:target, .history-archive p[tabindex="-1"]:focus { border-left: 0; padding-left: 0; }
   .reference-hero { padding: 0 0 20pt; background: white; color: black; }
   .reference-hero h1 { font-size: 36pt; }
   .reference-bottom { margin-top: 20pt; }

@@ -887,37 +887,82 @@ const activeNames = (): Effect.Effect<
 
   const setupDisclosureTargets = () => {
     const openAncestors = (hash) => {
-      if (!hash || hash.length <= 1) return null;
+      if (!hash || hash.length <= 1) {
+        return { target: null, opened: false, inDisclosure: false };
+      }
       let id;
       try {
         id = decodeURIComponent(hash.slice(1));
       } catch {
-        return null;
+        return { target: null, opened: false, inDisclosure: false };
       }
       const target = document.getElementById(id);
-      if (!target) return null;
+      if (!target) {
+        return { target: null, opened: false, inDisclosure: false };
+      }
 
       let opened = false;
+      let inDisclosure = false;
       let disclosure = target.parentElement?.closest("details") ?? null;
       while (disclosure) {
         const summary = disclosure.querySelector(":scope > summary");
-        if (!summary?.contains(target) && !disclosure.open) {
-          disclosure.open = true;
-          opened = true;
+        if (!summary?.contains(target)) {
+          inDisclosure = true;
+          if (!disclosure.open) {
+            disclosure.open = true;
+            opened = true;
+          }
         }
         disclosure = disclosure.parentElement?.closest("details") ?? null;
       }
-      return opened ? target : null;
+      return { target, opened, inDisclosure };
     };
 
-    const reveal = (hash, behavior) => {
-      const target = openAncestors(hash);
-      if (target) target.scrollIntoView({ block: "start", behavior });
+    const clearPendingInSection = (target) => {
+      target.classList.remove("enter-pending");
+      const section = target.closest(".section");
+      if (!section) return;
+      section.querySelectorAll(".enter-pending").forEach((pending) => {
+        pending.classList.remove("enter-pending");
+      });
     };
 
-    reveal(globalThis.location.hash, "instant");
+    const focusTarget = (target) => {
+      if (
+        !target.matches(
+          "a[href], button, input, select, textarea, summary, [tabindex]",
+        )
+      ) {
+        target.tabIndex = -1;
+      }
+      target.focus({ preventScroll: true });
+    };
+
+    const scrollAndFocus = (target, instant) => {
+      clearPendingInSection(target);
+      const reduceMotion = globalThis.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const behavior = instant || reduceMotion ? "instant" : "smooth";
+      requestAnimationFrame(() => {
+        clearPendingInSection(target);
+        target.scrollIntoView({ block: "start", behavior });
+        focusTarget(target);
+      });
+    };
+
+    const reveal = ({ target, opened, inDisclosure }, instant) => {
+      if (opened) scrollAndFocus(target, instant);
+      else if (inDisclosure) {
+        clearPendingInSection(target);
+        focusTarget(target);
+      } else if (target) clearPendingInSection(target);
+    };
+
+    reveal(openAncestors(globalThis.location.hash), true);
+
     globalThis.addEventListener("hashchange", () => {
-      reveal(globalThis.location.hash, "auto");
+      reveal(openAncestors(globalThis.location.hash), false);
     });
     document.addEventListener("click", (event) => {
       if (
@@ -933,10 +978,7 @@ const activeNames = (): Effect.Effect<
         link.pathname !== globalThis.location.pathname ||
         link.search !== globalThis.location.search
       ) return;
-      const target = openAncestors(link.hash);
-      if (target && link.hash === globalThis.location.hash) {
-        target.scrollIntoView({ block: "start", behavior: "auto" });
-      }
+      reveal(openAncestors(link.hash), false);
     });
   };
 
@@ -959,13 +1001,13 @@ const activeNames = (): Effect.Effect<
             : "enter-copy";
           target.style.setProperty(
             "--entry-delay",
-            `${Math.min(index, 3) * 100}ms`,
+            `${Math.min(index, 2) * 50}ms`,
           );
           target.classList.remove("enter-pending");
           target.classList.add(kind);
         },
       );
-    }, { threshold: 0.01 });
+    }, { rootMargin: "120px 0px", threshold: 0 });
 
     // Only below-the-fold targets wait to enter; above-the-fold copy renders immediately at full contrast.
     const fold = globalThis.innerHeight * 0.95;

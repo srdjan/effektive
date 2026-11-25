@@ -100,9 +100,9 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 ### Entry motion
 
-- Below-the-fold headings, first paragraphs, code figures, exercises, and chapter links animate once when they enter the viewport. Above-the-fold targets render immediately at full contrast on load.
-- Each pending target stays hidden on screen until it enters, so it does not show for one frame before its animation starts. Print shows every target.
-- Targets that enter together stagger by 100ms in document order, up to 300ms. A target that enters alone starts at once.
+- Below-the-fold headings, first paragraphs, code figures, exercises, and chapter links reveal once with a `120px` vertical pre-entry `rootMargin` (`threshold: 0`) so elements fade into place over 360–440ms (vertical rise of 10–14px) before readers scroll onto an empty void. Above-the-fold targets render immediately at full contrast on load.
+- Each pending target stays hidden on screen until it enters (or until a same-page hash jump reveals its section), so it does not show for one frame before its animation starts. Print shows every target.
+- Targets that enter together stagger by 50ms in document order, up to 100ms. A target that enters alone starts at once.
 
 ### Contents navigation
 
@@ -111,8 +111,8 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 ### Change history
 
-- In the specification `#history` section, the newest four entries stay visible and older drafts and releases collapse into `<details class="history-archive">` under a subtle top divider and muted `--small` summary (keeping the 44px `summary` target).
-- Navigating to or loading a `#hash` target inside a closed `<details>` (such as `#compiler-reset`) opens ancestor `<details>` elements and scrolls to the target. Print expands `.history-archive` so every entry prints.
+- In the specification `#history` section, recent releases through the current draft (`Draft 0.80`) stay visible and older drafts and releases collapse into `<details class="history-archive">` under a subtle top divider and muted `--small` summary (keeping the 44px `summary` target and shifting to `--ink` on fine-pointer hover).
+- Navigating to or loading a `#hash` target inside a closed `<details>` (such as `#compiler-reset`) opens ancestor `<details>` elements, clears pending entry opacity in the target's section, waits one `requestAnimationFrame` for layout commit, scrolls smoothly (or `instant` on initial load and `prefers-reduced-motion: reduce`), and transfers focus via `tabIndex = -1`. Deep-linked or focused archived paragraphs (`.history-archive p:target`, `.history-archive p[tabindex="-1"]:focus`) use the `3px` `--accent` left rule in place of a 4-sided focus box (while interactive links inside the paragraph keep `:focus-visible`). Print expands `.history-archive` and drops the border so every entry prints cleanly.
 
 ### Tables
 
