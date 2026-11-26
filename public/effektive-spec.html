@@ -566,6 +566,29 @@ export const getUser = (id: UserId): Effect.Effect&lt;
 <p>A whole service name expands to all methods in that service. Method requirements retain resolved identities across module boundaries.</p>
 <p>A service method declaration has no with clause. Its own invocation adds that method capability to the caller requirements.</p>
 <p>A service method in .eff or .effi can carry one contextual modifier before its method name: <code>readonly</code> or <code>idempotent</code>. An unannotated service method defaults to non-idempotent. A second modifier on the same line gives <code>syntax/009</code>. Because modifiers are contextual before a method name, a method named <code>idempotent()</code> and ordinary bindings named <code>idempotent</code> remain valid.</p>
+<figure data-ui class="code" data-tabs data-check="spec-method-modifiers"><figcaption>Contextual method modifiers vs. ordinary names</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Flag = boolean
+type Token = string
+
+service Session {
+  readonly ping(): Flag
+  idempotent commit(token: Token): Flag
+  send(token: Token): void
+  idempotent(): Flag
+}
+
+const idempotent: Flag = true</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-method-modifiers"><pre tabindex="0"><code class="language-typescript">import { Context, Effect } from &quot;effect&quot;
+
+type Flag = boolean
+type Token = string
+
+class Session extends Context.Service&lt;Session, {
+  readonly ping: () =&gt; Effect.Effect&lt;Flag&gt;
+  readonly commit: (token: Token) =&gt; Effect.Effect&lt;Flag&gt;
+  readonly send: (token: Token) =&gt; Effect.Effect&lt;void&gt;
+  readonly idempotent: () =&gt; Effect.Effect&lt;Flag&gt;
+}&gt;()(&quot;Session&quot;) {}
+
+const idempotent: Flag = true</code></pre></div></figure>
 <p>A host provider captures implementation dependencies. The method interface describes only parameters, success, and expected failures.</p>
 <p>The checker verifies that inferred body failures and requirements fit the declared sets. A body cannot silently widen an explicit contract.</p>
 <p>A declared set may be wider than the body needs. Calls through that interface propagate the declared sets.</p>
@@ -1029,7 +1052,57 @@ export const settle = (): Effect.Effect&lt;Count, Unavailable, Jobs&gt; =&gt;
   Effect.sleep(&quot;200 millis&quot;).pipe(
     Effect.andThen(Effect.uninterruptible(fetch))
   )</code></pre></div></figure>
-<p>Retry retains the callback result type, failures, and requirements. The author must choose operations that tolerate repeated execution.</p>
+<p>Retry retains the callback result type, failures, and requirements, and rejects any job requiring an unannotated service method or an unscoped Scope (<code>requirement-contract/003</code>). Host implementations remain responsible for honoring declared <code>readonly</code> and <code>idempotent</code> contracts.</p>
+<figure data-ui class="code" data-tabs data-check="spec-retry-safety"><figcaption>Replayability tiers checked by retry <a href="effektive-examples/retry-safety.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export type OrderId = string
+export type ChargeKey = string
+export type Cents = int
+export type Email = string
+export type Order = { id: OrderId, totalCents: Cents, email: Email }
+export type Receipt = { id: OrderId, chargedCents: Cents }
+
+export error GatewayUnavailable = { message: string }
+
+export service Billing {
+  readonly fetch(id: OrderId): Order fails GatewayUnavailable
+  idempotent charge(key: ChargeKey, amount: Cents): Receipt fails GatewayUnavailable
+  sendReceipt(to: Email, receipt: Receipt): void fails GatewayUnavailable
+}
+
+export const loadOrder = (id: OrderId): Order with Billing.fetch =&gt;
+  retry(() =&gt; Billing.fetch(id), { times: 2 })
+
+export const collectPayment = (key: ChargeKey, order: Order): Receipt with Billing.charge =&gt;
+  retry(() =&gt; Billing.charge(key, order.totalCents), { times: 2 })
+
+export const notifyCustomer = (receipt: Receipt, to: Email): void with Billing.sendReceipt =&gt;
+  Billing.sendReceipt(to, receipt)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-retry-safety"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
+
+type OrderId = string
+type ChargeKey = string
+type Cents = number
+type Email = string
+type Order = { readonly id: OrderId; readonly totalCents: Cents; readonly email: Email }
+type Receipt = { readonly id: OrderId; readonly chargedCents: Cents }
+
+class GatewayUnavailable extends Schema.TaggedError&lt;GatewayUnavailable&gt;()(
+  &quot;retry-safety#GatewayUnavailable&quot;,
+  { message: Schema.String }
+) {}
+
+class Billing extends Context.Service&lt;Billing, {
+  readonly fetch: (id: OrderId) =&gt; Effect.Effect&lt;Order, GatewayUnavailable&gt;
+  readonly charge: (key: ChargeKey, amount: Cents) =&gt; Effect.Effect&lt;Receipt, GatewayUnavailable&gt;
+  readonly sendReceipt: (to: Email, receipt: Receipt) =&gt; Effect.Effect&lt;void, GatewayUnavailable&gt;
+}&gt;()(&quot;retry-safety#Billing&quot;) {}
+
+export const loadOrder = (id: OrderId): Effect.Effect&lt;Order, GatewayUnavailable, Billing&gt; =&gt;
+  Effect.retry(Billing.use((billing) =&gt; billing.fetch(id)), { times: 2 })
+
+export const collectPayment = (key: ChargeKey, order: Order): Effect.Effect&lt;Receipt, GatewayUnavailable, Billing&gt; =&gt;
+  Effect.retry(Billing.use((billing) =&gt; billing.charge(key, order.totalCents)), { times: 2 })
+
+export const notifyCustomer = (receipt: Receipt, to: Email): Effect.Effect&lt;void, GatewayUnavailable, Billing&gt; =&gt;
+  Billing.use((billing) =&gt; billing.sendReceipt(to, receipt))</code></pre></div></figure>
 <p>A provider value lists supplied capabilities, acquisition mode, acquisition failures, and acquisition dependencies. Host modules supply provider values in version 0.</p>
 <p>provide installs the provider while invoking its callback. Provider acquisition runs before the callback and may contribute additional failures and requirements.</p>
 <p>Provision removes supplied callback requirements and adds acquisition dependencies. It preserves typed failures from both acquisition and callback execution.</p>

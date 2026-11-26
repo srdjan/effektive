@@ -1,0 +1,39 @@
+export type OrderId = string
+export type ChargeKey = string
+export type Cents = int
+export type Email = string
+
+export type Order = {
+  id: OrderId,
+  totalCents: Cents,
+  email: Email
+}
+
+export type Receipt = {
+  id: OrderId,
+  chargedCents: Cents
+}
+
+export error GatewayUnavailable = { message: string }
+
+export service Billing {
+  readonly fetch(id: OrderId): Order fails GatewayUnavailable
+  idempotent charge(key: ChargeKey, amount: Cents): Receipt fails GatewayUnavailable
+  sendReceipt(to: Email, receipt: Receipt): void fails GatewayUnavailable
+}
+
+export const loadOrder = (id: OrderId): Order with Billing.fetch =>
+  retry(() => Billing.fetch(id), { times: 2 })
+
+export const collectPayment = (
+  key: ChargeKey,
+  order: Order,
+): Receipt with Billing.charge =>
+  retry(() => Billing.charge(key, order.totalCents), { times: 2 })
+
+export const notifyCustomer = (
+  receipt: Receipt,
+  to: Email,
+): void with Billing.sendReceipt =>
+  // Wrapping Billing.sendReceipt in retry is rejected with requirement-contract/003.
+  Billing.sendReceipt(to, receipt)
