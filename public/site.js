@@ -150,6 +150,14 @@ const activeNames = (): Effect.Effect<
     );
   };
 
+  const isServiceMethodModifier = (source, start, end) => {
+    const word = source.slice(start, end);
+    if (word !== "readonly" && word !== "idempotent") return false;
+    const lineStart = source.lastIndexOf("\n", start - 1) + 1;
+    if (!/(?:^|[;{])\s*$/.test(source.slice(lineStart, start))) return false;
+    return /^[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*\(/.test(source.slice(end));
+  };
+
   // The gutter is a sibling of the code, so Copy and textContent never include the numbers.
   const numberLines = (code) => {
     const pre = code.parentElement;
@@ -213,7 +221,8 @@ const activeNames = (): Effect.Effect<
         }
         if (
           keywordNames.has(source.slice(index, end)) ||
-          isServiceImportKeyword(source, index, end)
+          isServiceImportKeyword(source, index, end) ||
+          isServiceMethodModifier(source, index, end)
         ) {
           className = "syntax-keyword";
         }

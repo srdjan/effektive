@@ -12,10 +12,10 @@ export error OrderNotFound = { id: OrderId }
 export error PaymentDeclined = { reason: string }
 
 export service Orders {
-  find(id: OrderId): Option<Order>
-  save(order: Order): void
+  readonly find(id: OrderId): Option<Order>
+  idempotent save(order: Order): void
 }
 
 export service Payments {
-  charge(amount: Cents): ChargeId fails PaymentDeclined
+  idempotent charge(amount: Cents): ChargeId fails PaymentDeclined
 }
