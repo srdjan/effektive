@@ -7,10 +7,10 @@ type Required = { score: Int }
 
 
 export const supervised = (): Int =>
-  scoped(defer(() => {
-    forkScoped(defer(() => 3))
+  scoped({
+    forkScoped(3)
     3
-  }))
+  })
 
 export const pairs = (source: Stream<Int>): Stream<Int[]> =>
   transduceStream(source, takeSink(2))

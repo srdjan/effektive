@@ -23,13 +23,13 @@ export service Billing {
 }
 
 export const loadOrder = (id: OrderId): Order with Billing.fetch =>
-  retry(() => Billing.fetch(id), { times: 2 })
+  retry(Billing.fetch(id), { times: 2 })
 
 export const collectPayment = (
   key: ChargeKey,
   order: Order,
 ): Receipt with Billing.charge =>
-  retry(() => Billing.charge(key, order.totalCents), { times: 2 })
+  retry(Billing.charge(key, order.totalCents), { times: 2 })
 
 export const notifyCustomer = (
   receipt: Receipt,
