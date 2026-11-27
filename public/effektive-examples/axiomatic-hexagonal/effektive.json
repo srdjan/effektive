@@ -1,0 +1,17 @@
+{
+  "imports": [
+    { "from": "domain", "allow": [] },
+    { "from": "ports", "allow": ["domain"] },
+    { "from": "quote", "allow": ["domain", "ports"] },
+    { "from": "storage", "allow": ["domain", "ports"] }
+  ],
+  "architecture": [
+    { "from": "domain", "pure": true },
+    { "from": "quote", "forbidServices": ["ports#DbPool"] },
+    {
+      "from": "storage",
+      "allowServices": ["ports#DbPool"],
+      "forbidScope": true
+    }
+  ]
+}

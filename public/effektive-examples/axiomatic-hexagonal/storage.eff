@@ -1,0 +1,20 @@
+imports DbPool from "./ports.eff"
+import { Cents, QuoteId } from "./domain.eff"
+import { QuoteRepoPort } from "./ports.eff"
+
+export const saveWithPool = (total: Cents): QuoteId =>
+  using (conn = DbPool.acquire()) {
+    conn.insertQuote(total)
+  } finally {
+    conn.close()
+  }
+
+export const QuoteRepoFromPool: Layer<QuoteRepoPort, never, DbPool> =
+  layer(QuoteRepoPort, {
+    save: total => saveWithPool(total),
+  })
+
+export const wireQuoteRepo = (
+  pool: Layer<DbPool>,
+): Layer<QuoteRepoPort> =>
+  pool |> provide(QuoteRepoFromPool)

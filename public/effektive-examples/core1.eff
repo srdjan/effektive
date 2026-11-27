@@ -81,7 +81,7 @@ export const preserveNull: Schema<NullableRecord> =
 export const omitNull: Schema<OptionalName, NullableRecord> =
   schemaStruct({ name: schemaNullToMissingKey(name) })
 export const missingName = (): NullableRecord => ({})
-export const clearedName = (): NullableRecord => ({ name: null })
+export const clearedName = (): NullableRecord => { name: null }
 
 export const omittedDefault: Schema<RequiredName, OptionalName> = schemaStruct({
   name: schemaDefaultKey(name, (): Name => "Anonymous", { encodingStrategy: "omit" })
@@ -140,7 +140,7 @@ type NullableSettingsWire = { settings?: DefaultRecord | null }
 
 export const wireDefaultSettings: Schema<SettingsRecord, SettingsWire, never, never, SettingsInput> =
   schemaStruct({ settings: schemaDefaultKey(constructorDefaults,
-    (): DefaultRecord => ({ score: 8 })) })
+    (): DefaultRecord => { score: 8 }) })
 export const optionalSettings: Schema<SettingsWire, NullableSettingsWire, never, never, OptionalSettingsInput> =
   schemaStruct({ settings: schemaNullToMissingKey(constructorDefaults) })
 export const constructSettings = (input: SettingsInput): SettingsRecord =>

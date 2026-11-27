@@ -11,7 +11,7 @@ const chargeOrder = (order: Order) => {
 }
 
 const markPaid = (order: Order) =>
-  ({ ...order, status: "paid" })
+  { ...order, status: "paid" }
 
 const saveOrder = (order: Order) => {
   Orders.save(order)

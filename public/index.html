@@ -34,9 +34,9 @@ const getUser = (id: UserId): Effect.Effect&lt;
 cd effektive-lang
 deno task effektive check fixtures/tutorial
 deno task effektive build fixtures/tutorial --tsc</code></pre></figure>
-<p>The first build with --tsc downloads its dependencies. The <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/tutorial.md">tutorial</a> teaches the language step by step. The <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/installation.md">installation guide</a> covers the standalone command-line tool and the VS Code extension.</p>
+<p>The first build with --tsc downloads its dependencies. The <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/tutorial.md">tutorial</a> teaches the language step by step, and the <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/axiomatic-hexagonal-tutorial.md">Axiomatic + Hexagonal tutorial</a> walks through architecture boundaries and the design matrix. The <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/installation.md">installation guide</a> covers the standalone command-line tool and the VS Code extension.</p>
 <p>The transpiler boundary is a typed intermediate representation, or IR. Each expression records its type, execution mode, failures, requirements, and source position. The Effect-TS backend translates checked IR into TypeScript.</p>
-<div class="table-wrap"><table class="peers"><thead><tr><th scope="col">Implemented core 1 subset</th><th scope="col">Later or deferred</th></tr></thead><tbody><tr><td>Immutable records, options, type identity, and concrete refinements</td><td>Macros and general recursive schemas</td></tr><tr><td>Functions, inferred inputs, pipelines, match, and typed catch</td><td>User generics and abstract predicates</td></tr><tr><td>Services, retry, repetition, schedules, providers, and modules</td><td>Arbitrary JavaScript and Promise interoperation</td></tr><tr><td>Scoped operation records, references, races, fibers, and traversal</td><td>Full Scope parity and general concurrency APIs</td></tr><tr><td>Incremental and buffered streams and sinks</td><td>General Stream and Sink APIs</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="peers"><thead><tr><th scope="col">Implemented core 1 subset</th><th scope="col">Later or deferred</th></tr></thead><tbody><tr><td>Immutable records, options, type identity, and concrete refinements</td><td>Macros and general recursive schemas</td></tr><tr><td>Functions, inferred inputs, pipelines, match, and typed catch</td><td>User generics and abstract predicates</td></tr><tr><td>Services, replayability, retry, repetition, schedules, providers, modules, and architecture rules</td><td>Arbitrary JavaScript and Promise interoperation</td></tr><tr><td>Scoped operation records, references, races, fibers, and traversal</td><td>Full Scope parity and general concurrency APIs</td></tr><tr><td>Incremental and buffered streams and sinks</td><td>General Stream and Sink APIs</td></tr></tbody></table></div>
 <p>Effektive separates domain failures from defects and cancellation. A missing user can be data. Invalid safe-integer arithmetic is a defect. A typed catch handles only declared domain failures.</p>
 <p>Three facts describe each function call. The result type describes normal completion. The failure set names expected errors. The requirement set names service methods.</p>
 <p>These facts travel through composition. A caller must account for expected failures and required capabilities. Execution mode separately records whether invocation performs effects.</p>
@@ -53,7 +53,7 @@ type User = {
 }
 
 const activate = (user: User): User =&gt;
-  ({ ...user, active: true })
+  { ...user, active: true }
 
 const displayId = (user: User): Label =&gt;
   Label(user.id)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-values"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
@@ -98,7 +98,7 @@ const nicknameLabel = (user: User): Label =&gt;
 <p>Records reject missing required fields and unknown fields. A record update evaluates its base once, then evaluates update fields from left to right.</p>
 <aside class="exercise"><h3>Exercise</h3><p>Write a pure function that changes a user&#x27;s name without changing the input record.</p><details><summary>Show the answer</summary><pre><code>type Name = string
 
-const rename = (user: User, name: Name): User =&gt; ({ ...user, name })</code></pre></details></aside><nav class="section-nav" aria-label="Navigation for section 2"><a href="#orientation">Previous: What Effektive is</a><a href="#contracts">Next: Function contracts</a></nav></section><section class="section" id="contracts" aria-labelledby="heading-contracts"><h2 id="heading-contracts">Function contracts</h2><p class="lead">A function contract states its success type, expected failures, and required service methods.</p><p>The examples in this chapter use the User, StoreUnavailable, and Users declarations from chapter 4. Chapter 4 defines each shared declaration. These examples assume the service header <code>imports Users from &quot;./users-service.eff&quot;</code>.</p>
+const rename = (user: User, name: Name): User =&gt; { ...user, name }</code></pre></details></aside><nav class="section-nav" aria-label="Navigation for section 2"><a href="#orientation">Previous: What Effektive is</a><a href="#contracts">Next: Function contracts</a></nav></section><section class="section" id="contracts" aria-labelledby="heading-contracts"><h2 id="heading-contracts">Function contracts</h2><p class="lead">A function contract states its success type, expected failures, and required service methods.</p><p>The examples in this chapter use the User, StoreUnavailable, and Users declarations from chapter 4. Chapter 4 defines each shared declaration. These examples assume the service header <code>imports Users from &quot;./users-service.eff&quot;</code>.</p>
 <figure data-ui class="code" data-tabs data-check="book-contracts" data-check-requires="users-declarations"><figcaption>Pure and effectful contracts</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Count = int
 
 const add = (a: Count, b: Count): Count =&gt; a + b
@@ -128,7 +128,7 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>Creating an arrow function is pure. Calling that function runs its body each time. Unbodied source function types default to effect execution in version 0.</p>
 <p>Nonempty failure or requirement sets imply effect execution. Empty sets do not imply purity. The transpiler must preserve the independently inferred execution mode.</p>
 <figure data-ui class="code" data-tabs data-check="book-blocks" data-check-requires="users-declarations book-contracts"><figcaption>Final-expression blocks</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">const activateAndCount = (user: User): Count =&gt; {
-  const active = ({ ...user, active: true })
+  const active = { ...user, active: true }
   if (active.active) { 1 } else { 0 }
 }</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">const activateAndCount = (user: User): Count =&gt; {
   const active = { ...user, active: true }
@@ -219,7 +219,7 @@ const getUser = (id: UserId): Effect.Effect&lt;
 <p>getUser is not exported, so the compiler infers its failures and requirements from the body: UserMissing, StoreUnavailable, and Users.find. fail(error) ends the normal path and contributes the error identity. Each error has its own identity, so declarations with equal fields remain different error types.</p>
 <p>The match reads the option once and selects one arm. The None arm constructs UserMissing with the requested identifier. StoreUnavailable remains unchanged.</p>
 <figure data-ui class="code" data-tabs data-check="users" data-check-requires="users-declarations users-lookup"><figcaption>Activate and save: direct calls and Effect sequencing <a href="effektive-examples/activation.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">const activate = (user: User) =&gt;
-  ({ ...user, active: true })
+  { ...user, active: true }
 
 export const saveActive = (id: UserId): User =&gt; {
   const user = getUser(id)
@@ -242,7 +242,7 @@ export const saveActive = (id: UserId): Effect.Effect&lt;
   yield* Users.use((users) =&gt; users.save(active))
   return active
 })</code></pre></div></figure>
-<p>This pair uses 190 non-whitespace characters in Effektive and 304 in Effect-TS, including the pure helper and the exported signatures. Shared chapter 4 declarations are excluded from both counts. Effect-TS spells out the <code>Effect.Effect</code> result type, generator, <code>yield*</code>, service-context access and <code>return</code>. Effektive keeps direct calls and a final expression. The compiler infers the failure set of <code>saveActive</code> from the body.</p>
+<p>This pair uses 188 non-whitespace characters in Effektive and 304 in Effect-TS, including the pure helper and the exported signatures. Shared chapter 4 declarations are excluded from both counts. Effect-TS spells out the <code>Effect.Effect</code> result type, generator, <code>yield*</code>, service-context access and <code>return</code>. Effektive keeps direct calls and a final expression. The compiler infers the failure set of <code>saveActive</code> from the body.</p>
 <p>Effektive uses one direct call syntax for pure functions and service methods. The checked call still distinguishes an ordinary call from a service operation in typed IR.</p>
 <p>Both versions read once and skip the write when the user is already active. Otherwise they activate and save the user. A failure stops the remaining steps; success returns the user.</p>
 <aside class="exercise"><h3>Exercise</h3><p>Why does saveActive return active after Users.save(active)?</p><details><summary>Show the answer</summary><p>The final value supports later composition. The save operation returns void, which cannot carry the updated user.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 5"><a href="#users-foundation">Previous: One domain, two languages</a><a href="#pipelines-collections">Next: Pipelines and collections</a></nav></section><section class="section" id="pipelines-collections" aria-labelledby="heading-pipelines-collections"><h2 id="heading-pipelines-collections">Pipelines and collections</h2><p class="lead">A pipeline passes its left value as the first argument of each stage.</p><figure data-ui class="code neutral"><figcaption>Pipeline expansion</figcaption><pre tabindex="0"><code class="language-text">value |&gt; transform          means transform(value)
@@ -271,7 +271,7 @@ export const listActiveNames = (): Effect.Effect&lt;
 <p>The pure helper uses collection operations in both languages. The effectful wrapper uses 62 non-whitespace characters in Effektive and 144 in Effect-TS: a direct pipeline compared with <code>Effect.map</code> and service-context access. Including the helper and the exported signatures, the pair uses 153 and 266 characters respectively. Shared chapter 4 declarations are excluded from both counts.</p>
 <p>The prelude provides map, filter, and fold. It also provides the pure data builtins div, trunc, floor, round, ceil, text, len, at, and sort, which the specification describes. Each of map, filter, and fold traverses from left to right. Map and filter preserve order, while fold carries one accumulator.</p>
 <p>Map and filter call their callback once for each visited element. Empty inputs produce empty outputs. Fold returns its initial accumulator for an empty input.</p>
-<p>Each callback must be pure and have empty failure and requirement sets. Contextual inline arrows work because the builtin supplies their parameter types. Known pure functions also work.</p>
+<p>Pure array <code>filter</code>, <code>fold</code>, and unconfigured <code>map</code> require pure callbacks with empty failure and requirement sets (passing concurrency options or a <code>Stream</code> allows effectful <code>map</code> callbacks). Contextual inline arrows work because the builtin supplies their parameter types. Known pure functions also work.</p>
 <p>A callback that provides its own service can still execute effects. Empty failures and requirements do not make that callback pure. Execution mode closes this loophole.</p>
 <p>The checker specializes each builtin use to a closed function type before IR serialization. Version 0 does not expose the builtin type variables to users.</p>
 <figure data-ui class="code" data-tabs data-check="book-fold"><figcaption>Fold from left to right</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Amount = int
@@ -281,7 +281,7 @@ export const total = (amounts: Amount[]): Amount =&gt;
 
 export const total = (amounts: ReadonlyArray&lt;Amount&gt;): Amount =&gt;
   amounts.reduce((sum, amount) =&gt; sum + amount, 0)</code></pre></div></figure>
-<aside class="exercise"><h3>Exercise</h3><p>Why can a callback type with empty effect sets fail a pure callback requirement?</p><details><summary>Show the answer</summary><p>An unmarked function type defaults to effect execution, and empty effect sets do not change that default. The pure modifier declares a pure function type.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 6"><a href="#lookup-update">Previous: Lookup and update</a><a href="#control">Next: Recovery and provision</a></nav></section><section class="section" id="control" aria-labelledby="heading-control"><h2 id="heading-control">Recovery and provision</h2><p class="lead">Effektive controls an operation through explicit syntax and deferred zero-argument functions.</p><p>A typed catch handles matching failures from its protected block. Unhandled failures continue to the caller. Catch does not intercept defects or cancellation.</p>
+<aside class="exercise"><h3>Exercise</h3><p>Why can a callback type with empty effect sets fail a pure callback requirement?</p><details><summary>Show the answer</summary><p>An unmarked function type defaults to effect execution, and empty effect sets do not change that default. The pure modifier declares a pure function type.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 6"><a href="#lookup-update">Previous: Lookup and update</a><a href="#control">Next: Recovery and provision</a></nav></section><section class="section" id="control" aria-labelledby="heading-control"><h2 id="heading-control">Recovery and provision</h2><p class="lead">Effektive controls an operation through explicit syntax and suspended expressions.</p><p>A typed catch handles matching failures from its protected block. Unhandled failures continue to the caller. Catch does not intercept defects or cancellation.</p>
 <figure data-ui class="code" data-tabs data-check="users"><figcaption>Recovery using chapters 4 and 5 declarations <a href="effektive-examples/activation-label.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Label = string
 
 export const activationLabel = (id: UserId): Label =&gt;
@@ -412,7 +412,7 @@ const chargeOrder = (order: Order) =&gt; {
 }
 
 const markPaid = (order: Order) =&gt;
-  ({ ...order, status: &quot;paid&quot; })
+  { ...order, status: &quot;paid&quot; }
 
 const saveOrder = (order: Order) =&gt; {
   Orders.save(order)
@@ -574,7 +574,7 @@ const open = (id: OrderId, total: Cents): Pending =&gt;
   Pending({ id, total })
 
 const reprice = (order: Pending, total: Cents): Pending =&gt;
-  ({ ...order, total })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-nominal-states"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+  { ...order, total }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-nominal-states"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
 
 const Int = Schema.Finite.check(
   Schema.makeFilter(
@@ -928,7 +928,7 @@ export const preserveNull: Schema&lt;NullableRecord&gt; =
 export const omitNull: Schema&lt;OptionalName, NullableRecord&gt; =
   schemaStruct({ name: schemaNullToMissingKey(name) })
 export const missingName = (): NullableRecord =&gt; ({})
-export const clearedName = (): NullableRecord =&gt; ({ name: null })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-nullable"><pre tabindex="0"><code class="language-typescript">import { Option, Schema, SchemaGetter } from &quot;effect&quot;
+export const clearedName = (): NullableRecord =&gt; { name: null }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-nullable"><pre tabindex="0"><code class="language-typescript">import { Option, Schema, SchemaGetter } from &quot;effect&quot;
 
 const Nullable = Schema.Union([Schema.String, Schema.Null])
 const PreserveNull = Schema.Struct({
@@ -1106,7 +1106,7 @@ const constructorDefaults: Schema&lt;DefaultRecord, DefaultRecord, never, never,
 
 export const wireDefaultSettings: Schema&lt;SettingsRecord, SettingsWire, never, never, SettingsInput&gt; =
   schemaStruct({ settings: schemaDefaultKey(constructorDefaults,
-    (): DefaultRecord =&gt; ({ score: 8 })) })
+    (): DefaultRecord =&gt; { score: 8 }) })
 export const optionalSettings: Schema&lt;SettingsWire, NullableSettingsWire, never, never, OptionalSettingsInput&gt; =
   schemaStruct({ settings: schemaNullToMissingKey(constructorDefaults) })
 export const constructSettings = (input: SettingsInput): SettingsRecord =&gt;
@@ -1359,7 +1359,7 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>Providing a service around a write does not provide that service to the stored computation. Provision inside the deferred computation can remove its requirement.</p>
 <p>The compiler infers the omitted with clause of every function in a module with service headers. A written with clause remains an optional upper bound.</p>
 <p>Version 0 permits named imports from relative .eff files and registered host modules. It excludes default imports, namespaces, renaming, re-exports, and package resolution.</p>
-<p>Module constants require pure initializers. Imports cannot run application service operations. A host starts execution through an entry function after it supplies required providers.</p>
+<p>Module constants require pure initializers. Imports cannot run application service operations. A host starts execution through an entry function after it supplies required providers. Optional <code>architecture</code> rules in <code>effektive.json</code> enforce layer purity (<code>pure</code>), allowed/forbidden services (<code>allowServices</code>, <code>forbidServices</code>), and scope containment (<code>forbidScope</code>) statically (<code>requirement-contract/004</code>), and <code>effektive check --matrix</code> checks structural coupling.</p>
 <p>The transpiler parses source, resolves identities, infers inputs and effects, checks contracts, specializes builtins, and emits typed IR.</p>
 <p>IR version 12 records predicates, checked input contracts, entry validation, replayability modifiers, and proof certificates. Its Effect-TS backend emits TypeScript from checked IR.</p>
 <p>Resolution assigns stable identities to types, errors, services, capabilities, values, and locals. Equal names in different modules do not identify the same declaration.</p>
@@ -1376,6 +1376,7 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>The <a href="effektive-examples/scheduled-worker/README.md">runnable scheduled worker</a> uses existing language forms. Its <a href="effektive-examples/scheduled-worker/worker.eff">Scheduled worker source</a> owns repetition, transient retry selection, validation and resource release. The <a href="effektive-examples/scheduled-worker/driver.ts">typed driver</a> supplies job operations and primitive waits. Ten <a href="effektive-examples/scheduled-worker/checks.ts">Scheduled worker runtime checks</a> cover timing, replay, failures, shutdown and completed cleanup. The <a href="effektive-examples/scheduled-worker/reference.ts">native reference</a> compares the selected policy with Effect repetition and retry. The accepted language stopping rule is satisfied.</p>
 <p>The <a href="effektive-examples/service-workflow/README.md">runnable service workflow</a> also uses existing forms. Its <a href="effektive-examples/service-workflow/workflow.eff">Service workflow source</a> validates requests, checks business rules, obtains a price and retries transient writes. The registered <a href="effektive-examples/service-workflow/adapter.ts">SQL adapter</a> supplies one atomic save with receipt validation and connection release. Fifteen <a href="effektive-examples/service-workflow/checks.ts">Service workflow runtime checks</a> cover transactions, failures, retry timing and replay, and cancellation. Body interruption awaits rollback and release. After COMMIT starts, cancellation can preserve a committed row. The recording driver performs no external I/O.</p>
 <p>The <a href="effektive-examples/stream-processor/README.md">runnable stream processor</a> keeps the complete pipeline in <a href="effektive-examples/stream-processor/processor.eff">Stream processor source</a>. It transforms live input with concurrency two, preserves order, applies selected fallbacks and writes batches under backpressure. Thirteen <a href="effektive-examples/stream-processor/checks.ts">Stream processor runtime checks</a> cover success, failures, replay and awaited shutdown. Native transduction can emit a partial batch before input failure. Typed recovery follows native mixed-cause limits. The <a href="effektive-examples/stream-processor/driver.ts">recording driver</a> performs no external I/O. The accepted stopping rule selects no further automatic API additions; release acceptance remains separate work. The <a href="effektive-spec.html#remaining-gaps">remaining and deferred gap record</a> lists open APIs, item 9 and runtime evidence limits.</p>
+<p>The <a href="effektive-examples/axiomatic-hexagonal/README.md">runnable Axiomatic + Hexagonal application</a> wires pure domain invariants (<a href="effektive-examples/axiomatic-hexagonal/domain.eff">domain.eff</a>), idempotent ports (<a href="effektive-examples/axiomatic-hexagonal/ports.eff">ports.eff</a>), scoped resource layers (<a href="effektive-examples/axiomatic-hexagonal/storage.eff">storage.eff</a>), and decoupled quote orchestration (<a href="effektive-examples/axiomatic-hexagonal/quote.eff">quote.eff</a>) under <code>effektive.json</code> architecture rules and <code>effektive check --matrix</code> (walkthrough in the <a href="https://github.com/srdjan/effektive-lang/blob/main/docs/axiomatic-hexagonal-tutorial.md">Axiomatic + Hexagonal tutorial</a>).</p>
 <p>The <a href="effektive-examples/order-lifecycle/README.md">runnable order lifecycle</a> is a witness for type identity. It is not a gate application. Its source in <a href="effektive-examples/order-lifecycle/contracts.eff">contracts.eff</a> and <a href="effektive-examples/order-lifecycle/orders.eff">orders.eff</a> declares four tagged states across two modules, matches them by name, and prices a recursive rule tree. It decodes JSON through an untagged record type. Eleven <a href="effektive-examples/order-lifecycle/checks.ts">Order lifecycle runtime checks</a> cover each transition, the InvalidTransition failure, pricing, decoding and the encoded tag.</p>
 <p>Separate release checks now cover editor references, rename, completion, semantic tokens and contract quick fixes, a bundled local CLI and VSIX, and installed editor startup, save and restart. The playground passed automated keyboard and error-recovery checks at 375, 720 and 1280 pixels. The service workflow has seven <a href="effektive-examples/service-workflow/integration_checks.ts">real loopback HTTP and SQLite checks</a> for persistence, failures, rollback, cancellation and connection close. Full M1/M3/M4 release measurements meet the existing 100 ms p90 diagnostics budget on the large synthetic project and include 10,000 distinct edits across three open documents. These finite memory observations establish no bound. The user’s manual editor and playground acceptance remains pending. These additions change no source forms or package-interoperability deferral.</p>
 <p>The earlier provider illustration uses a declared adapter interface, without a provider implementation. The Core 1 showcase source passes the compiler, independent IR validator, and strict checking of emitted TypeScript; these checks do not prove runtime equivalence.</p><nav class="section-nav" aria-label="Navigation for section 11"><a href="#core1-showcase">Previous: Core 1 in practice</a><a href="effektive-spec.html">Read the specification</a></nav></section>

@@ -8,7 +8,7 @@ const getUser = (id: UserId) =>
   }
 
 const activate = (user: User) =>
-  ({ ...user, active: true })
+  { ...user, active: true }
 
 export const saveActive = (id: UserId): User => {
   const user = getUser(id)
