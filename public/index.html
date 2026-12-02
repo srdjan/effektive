@@ -359,7 +359,7 @@ export const collectPayment = (key: ChargeKey, order: Order): Effect.Effect&lt;R
 
 export const notifyCustomer = (receipt: Receipt, to: Email): Effect.Effect&lt;void, GatewayUnavailable, Billing&gt; =&gt;
   Billing.use((billing) =&gt; billing.sendReceipt(to, receipt))</code></pre></div></figure>
-<p><code>readonly</code> marks side-effect-free reads and <code>idempotent</code> marks repeatable effects; unannotated methods such as <code>sendReceipt</code> fail closed if placed inside <code>retry</code> (<code>requirement-contract/003</code>). Both modifiers are contextual before a service method name.</p>
+<p><code>readonly</code> marks reads with no observable effect, and <code>idempotent</code> marks effects that a retry after a failure does not repeat; unannotated methods such as <code>sendReceipt</code> fail closed if placed inside <code>retry</code> (<code>requirement-contract/003</code>). Both modifiers are contextual before a service method name.</p>
 <figure data-ui class="code" data-tabs data-check="users"><figcaption>Provider execution</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">import { UsersLive } from &quot;host:providers&quot;
 
 export const runLookup = (id: UserId): Option&lt;User&gt; =&gt;
