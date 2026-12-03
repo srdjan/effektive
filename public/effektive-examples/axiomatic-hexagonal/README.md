@@ -43,5 +43,5 @@ Notice what the compiler proves statically before any code runs:
 - `retry` accepts idempotent `QuoteRepoPort.save` and rejects non-idempotent
   `InventoryPort.reserve` (`requirement-contract/003`).
 - `QuoteRepoFromPool` verifies its `idempotent` `save` method against `DbPool.acquire`.
-- `effektive check . --matrix` confirms the IR-derived FR x DP matrix is
+- `effektive check . --matrix` confirms the checked-contract FR x DP matrix is
   `decoupled`.
