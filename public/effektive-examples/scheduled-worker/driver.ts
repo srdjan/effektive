@@ -2,7 +2,7 @@ import { Duration, Effect, Layer } from "effect";
 import { Clock, type JobFailure, Jobs } from "./contracts.ts";
 
 export interface DriverOptions {
-  readonly open?: (id: number) => Effect.Effect<void, JobFailure>;
+  readonly open?: (id: number, key: number) => Effect.Effect<void, JobFailure>;
   readonly execute?: (id: number) => Effect.Effect<number, JobFailure>;
   readonly close?: (id: number) => Effect.Effect<void>;
   readonly wait?: (millis: number) => Effect.Effect<void>;
@@ -15,11 +15,11 @@ export function makeDriver(options: DriverOptions = {}) {
   let opened = 0;
   let attempts = 0;
   const jobs = Layer.succeed(Jobs)({
-    open: () =>
+    open: (key) =>
       Effect.gen(function* () {
         const id = ++opened;
         events.push(`open:${id}`);
-        yield* options.open?.(id) ?? Effect.void;
+        yield* options.open?.(id, key) ?? Effect.void;
         active.add(id);
         events.push(`acquired:${id}`);
         return id;
