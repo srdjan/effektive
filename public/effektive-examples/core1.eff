@@ -21,7 +21,7 @@ const shiftedField: SchemaOptional<Int, Int, Read.next> =
   schemaOptionalTransform(
     optional,
     optional,
-    (value: Option<Int>): Option<Int> =>
+    (value: Option<Int>): Option<Int> ~>
       match value {
         Some(score) => Some(Read.next(score)),
         None => None
@@ -32,7 +32,7 @@ const shifted: Schema<Optional, Optional, Read.next> =
   schemaStruct({ score: shiftedField })
 const defaulted: Schema<Required, Optional, Defaults.make> =
   schemaStruct({
-    score: schemaDefaultKey(integer, (): Int => Defaults.make())
+    score: schemaDefaultKey(integer, (): Int ~> Defaults.make())
   })
 
 export const readShifted = (input: unknown): Optional ~>
@@ -101,8 +101,8 @@ type WireRecord = { score?: Text }
 const wireText: Schema<Text> = schema()
 const wireScore: Schema<Int, Text, Wire.parse, Wire.print> = schemaTransform(
   wireText, integer,
-  (value: Text): Int => Wire.parse(value),
-  (value: Int): Text => Wire.print(value)
+  (value: Text): Int ~> Wire.parse(value),
+  (value: Int): Text ~> Wire.print(value)
 )
 export const encodedDefault: Schema<RequiredScore, WireRecord, Wire.parse, Wire.print> =
   schemaStruct({ score: schemaDefaultKey(wireScore,
