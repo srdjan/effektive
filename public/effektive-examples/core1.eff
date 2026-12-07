@@ -6,7 +6,7 @@ type Optional = { score?: Int }
 type Required = { score: Int }
 
 
-export const supervised = (): Int =>
+export const supervised = (): Int ~>
   scoped({
     forkScoped(3)
     3
@@ -35,9 +35,9 @@ const defaulted: Schema<Required, Optional, Defaults.make> =
     score: schemaDefaultKey(integer, (): Int => Defaults.make())
   })
 
-export const readShifted = (input: unknown): Optional =>
+export const readShifted = (input: unknown): Optional ~>
   schemaDecode(shifted, input)
-export const readDefault = (input: unknown): Required =>
+export const readDefault = (input: unknown): Required ~>
   schemaDecode(defaulted, input)
 
 type Name = string
@@ -65,7 +65,7 @@ const checkedName: Schema<Name, Name, Validation.accept> =
   schemaTransform(
     name,
     name,
-    (value: Name): Name => Validation.accept(value),
+    (value: Name): Name ~> Validation.accept(value),
     (value: Name): Option<Name> => Some(value)
   )
 export const fallbackName: Schema<Name, Name, Validation.accept> =
@@ -93,8 +93,8 @@ export const passedDefault: Schema<RequiredName, OptionalName> = schemaStruct({
 export const defaultedNull: Schema<RequiredName, NullableRecord> = schemaStruct({
   name: schemaDefaultKey(name, (): Name => "Anonymous", { on: "null" })
 })
-export const readMissingName = (): RequiredName => schemaDecode(defaultedNull, {})
-export const readClearedName = (): RequiredName => schemaDecode(defaultedNull, { name: null })
+export const readMissingName = (): RequiredName ~> schemaDecode(defaultedNull, {})
+export const readClearedName = (): RequiredName ~> schemaDecode(defaultedNull, { name: null })
 
 type RequiredScore = { score: Int }
 type WireRecord = { score?: Text }
@@ -112,7 +112,7 @@ type ConstructorInput = { score?: Int }
 type ConstructorRecord = { score: Int }
 const constructorRecord: Schema<ConstructorRecord> = schemaStruct({ score: integer })
 
-export const makeScore = (input: ConstructorInput): ConstructorRecord => {
+export const makeScore = (input: ConstructorInput): ConstructorRecord ~> {
   const score = match input.score { Some(value) => value, None => 4 }
   schemaMake(constructorRecord, { score: score })
 }
@@ -129,7 +129,7 @@ export const nestedDefaults: Schema<NestedRecord, NestedRecord, never, never, Ne
     (): DefaultInput => ({})) })
 export const constructorDefaultsList: Schema<DefaultRecord[], DefaultRecord[], never, never, DefaultInput[]> =
   schemaArray(constructorDefaults)
-export const constructDefaults = (input: NestedInput): NestedRecord =>
+export const constructDefaults = (input: NestedInput): NestedRecord ~>
   schemaMake(nestedDefaults, input)
 
 type SettingsRecord = { settings: DefaultRecord }
@@ -143,7 +143,7 @@ export const wireDefaultSettings: Schema<SettingsRecord, SettingsWire, never, ne
     (): DefaultRecord => { score: 8 }) })
 export const optionalSettings: Schema<SettingsWire, NullableSettingsWire, never, never, OptionalSettingsInput> =
   schemaStruct({ settings: schemaNullToMissingKey(constructorDefaults) })
-export const constructSettings = (input: SettingsInput): SettingsRecord =>
+export const constructSettings = (input: SettingsInput): SettingsRecord ~>
   schemaMake(wireDefaultSettings, input)
 
 type Tree = { score: Int, children: Tree[] }
@@ -156,7 +156,7 @@ export const treeDefaults: Schema<Tree, Tree, never, never, TreeInput> = schemaR
       children: schemaConstructorDefault(schemaArray(self), (): TreeInput[] => [])
     })
 )
-export const constructTree = (input: TreeInput): Tree =>
+export const constructTree = (input: TreeInput): Tree ~>
   schemaMake(treeDefaults, input)
 
 type WireTree = { score: Text, children: WireTree[] }
@@ -168,11 +168,11 @@ export const wireTree: Schema<Tree, WireTree, Wire.parse, Wire.print, TreeInput>
       children: schemaConstructorDefault(schemaArray(self), (): TreeInput[] => [])
     })
 )
-export const readWireTree = (input: unknown): Tree =>
+export const readWireTree = (input: unknown): Tree ~>
   schemaDecode(wireTree, input)
-export const writeWireTree = (input: Tree): WireTree =>
+export const writeWireTree = (input: Tree): WireTree ~>
   schemaEncode(wireTree, input)
-export const constructWireTree = (input: TreeInput): Tree =>
+export const constructWireTree = (input: TreeInput): Tree ~>
   schemaMake(wireTree, input)
 
 export const dualDefaultField: SchemaEncodedOptionalConstructorDefault<Int> =
@@ -183,7 +183,7 @@ export const optionalDefaultField: SchemaOptionalConstructorDefault<Int> =
   schemaConstructorDefault(schemaOptionalKey(integer), (): Int => 4)
 export const optionalDefaultScores: Schema<Optional> =
   schemaStruct({ score: optionalDefaultField })
-export const makeDualDefaults = (input: Optional): Required =>
+export const makeDualDefaults = (input: Optional): Required ~>
   schemaMake(dualDefaultScores, input)
 
 type OptionScores = { score: Option<Int> }
@@ -195,9 +195,9 @@ export const adapterAfterDefaults: Schema<Required, Optional, never, never, Opti
   schemaStruct({ score: adapterAfterDefault })
 export const optionAfterDefaults: Schema<OptionScores, Optional> =
   schemaStruct({ score: schemaOptionFromOptionalKey(constructorFirst) })
-export const makeAdapterAfterDefault = (input: Optional): Required =>
+export const makeAdapterAfterDefault = (input: Optional): Required ~>
   schemaMake(adapterAfterDefaults, input)
-export const makeAdaptedOption = (input: OptionScores): OptionScores =>
+export const makeAdaptedOption = (input: OptionScores): OptionScores ~>
   schemaMake(optionAfterDefaults, input)
 
 type DefaultWireTree = { score: Int, children?: DefaultWireTree[] }
@@ -210,7 +210,7 @@ export const defaultedTree: Schema<Tree,DefaultWireTree,never,never,TreeInput> =
         (): Tree[] => [{ score: 8, children: [] }])
     })
 )
-export const makeDefaultedTree = (input: TreeInput): Tree =>
+export const makeDefaultedTree = (input: TreeInput): Tree ~>
   schemaMake(defaultedTree, input)
-export const readDefaultedTree = (input: unknown): Tree =>
+export const readDefaultedTree = (input: unknown): Tree ~>
   schemaDecode(defaultedTree, input)

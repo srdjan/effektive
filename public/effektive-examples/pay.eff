@@ -5,7 +5,7 @@ import { Order, OrderId, OrderNotFound } from "./payment-services.eff"
 const findOrder = (id: OrderId) =>
   Orders.find(id) ?? fail(OrderNotFound({ id }))
 
-const chargeOrder = (order: Order) => {
+const chargeOrder = (order: Order) ~> {
   retry(Payments.charge(order.totalCents), { times: 2 })
   order
 }
@@ -18,7 +18,7 @@ const saveOrder = (order: Order) => {
   order
 }
 
-export const pay = (id: OrderId): Order =>
+export const pay = (id: OrderId): Order ~>
   id
     |> findOrder
     |> chargeOrder
