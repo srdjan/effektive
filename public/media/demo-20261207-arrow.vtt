@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:04.200
+Effektive makes effects easy to see.
+
+00:00:04.200 --> 00:00:08.600
+Write the workflow in direct calls.
+
+00:00:08.600 --> 00:00:10.400
+Find the user.
+
+00:00:10.400 --> 00:00:12.200
+Return active users unchanged.
+
+00:00:12.200 --> 00:00:14.200
+Create an active record.
+
+00:00:14.200 --> 00:00:16.600
+Save it. Return the result.
+
+00:00:16.600 --> 00:00:19.600
+~> marks a function that runs effects.
+
+00:00:19.600 --> 00:00:22.600
+=> marks a pure function.
+
+00:00:22.600 --> 00:00:26.200
+A wrong arrow is a compile error.
+
+00:00:26.200 --> 00:00:29.600
+Fix the arrow, and the error clears.
+
+00:00:29.600 --> 00:00:33.200
+The compiler infers failures and service operations.
+
+00:00:33.200 --> 00:00:36.800
+A missing user stops the write.
+
+00:00:36.800 --> 00:00:40.300
+This is actual generated Effect-TS.
+
+00:00:40.300 --> 00:00:42.600
+The result and failures stay typed.
+
+00:00:42.600 --> 00:00:46.600
+The Users service remains required.
+
+00:00:46.600 --> 00:00:49.600
+Independent validation passes.
+
+00:00:49.600 --> 00:00:52.600
+Strict TypeScript checks pass.
+
+00:00:52.600 --> 00:00:58.100
+Four runtime paths match an Effect reference.
+
+00:00:58.100 --> 00:01:01.100
+You write direct calls.
+
+00:01:01.100 --> 00:01:02.800
+The compiler checks each arrow.
+
+00:01:02.800 --> 00:01:04.567
+It produces checked Effect code.
