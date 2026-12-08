@@ -3,7 +3,10 @@ imports Payments from "./payment-services.eff"
 import { Order, OrderId, OrderNotFound } from "./payment-services.eff"
 
 const findOrder = (id: OrderId) ~>
-  Orders.find(id) ?? fail(OrderNotFound({ id: id }))
+  match Orders.find(id) {
+    Some(present) => present,
+    None => fail(OrderNotFound({ id: id }))
+  }
 
 const chargeOrder = (order: Order) ~> {
   retry(Payments.charge(order.totalCents), { times: 2 })
