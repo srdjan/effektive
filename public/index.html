@@ -4,7 +4,7 @@
 <header class="topbar"><a class="brand" href="index.html">Effektive<span class="brand-period" aria-hidden="true">.</span></a><nav class="toplinks" aria-label="Documents"><a href="index.html" aria-current="page">Mini book</a><a href="effektive-spec.html">Specification</a></nav></header>
 <main id="site-content"><section class="hero" aria-labelledby="hero-heading"><div class="hero-type"><h1 id="hero-heading"><span>Direct calls.</span><span>Effect types.</span><i class="hero-spark" aria-hidden="true">✳︎</i></h1></div><div class="hero-bottom"><p class="subtitle">You write direct calls with no <code>Effect.gen</code> and no <code>yield*</code>. The contract of each effectful function compiles to an <code>Effect.Effect&lt;A,&nbsp;E,&nbsp;R&gt;</code> type.</p><div class="hero-actions"><a class="button primary-action" href="#orientation">Read the mini book <span aria-hidden="true">↓</span></a><a class="button secondary-action" href="https://github.com/srdjan/effektive-lang">Try the compiler <span class="arrow-out" aria-hidden="true">↑</span></a></div></div><video class="hero-video" controls playsinline preload="none" poster="media/demo-20261207-arrow.webp" width="1920" height="1132" aria-label="Silent captioned Effektive demo: effect arrows, direct source, and generated Effect-TS"><source src="media/demo-20261207-arrow.av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'><source src="media/demo-20261207-arrow.h264.mp4" type='video/mp4; codecs="avc1.64002a"'><track kind="captions" src="media/demo-20261207-arrow.vtt" srclang="en" label="English"></video></section><section class="showcase" id="contracts-explorer" aria-labelledby="explorer-heading"><h2 id="explorer-heading">Read a contract.</h2><form data-contract-explorer><div class="contract-controls" hidden><label class="visually-hidden" for="contract-function">Function name</label><div class="function-input"><input id="contract-function" name="function" value="getUser" list="function-names" autocomplete="off" spellcheck="false" aria-describedby="contract-message"><button type="submit" aria-label="Show function contract"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H5"/><path d="m10 10-5 5 5 5"/></svg></button></div><datalist id="function-names"><option value="getUser"></option><option value="rename"></option><option value="displayName"></option><option value="activeNames"></option></datalist><div class="function-choices" aria-label="Example functions"><button type="button" data-function="getUser" aria-pressed="true">Lookup</button><button type="button" data-function="rename" aria-pressed="false">Rename</button><button type="button" data-function="displayName" aria-pressed="false">Recover</button><button type="button" data-function="activeNames" aria-pressed="false">Collect</button></div></div><div class="contract-result"><span class="contract-signal" aria-hidden="true"></span><figure class="code contract-source" data-ui data-tabs data-check="explorer-getUser" data-check-requires="users-declarations"><figcaption>Selected contract <a href="effektive-examples/users.eff">View Users source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre id="contract-source" tabindex="0"><code class="language-effektive">imports Users from &quot;./users-service.eff&quot;
 
-export const getUser = (id: UserId): User =&gt;
+export const getUser = (id: UserId): User ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
     None =&gt; fail(UserMissing({ id }))
@@ -22,7 +22,7 @@ const getUser = (id: UserId): Effect.Effect&lt;
       onSome: (user) =&gt; Effect.succeed(user)
     })
   )</code></pre></div></figure><div class="contract-reading" aria-live="polite" aria-atomic="true"><dl><div><dt>Returns</dt><dd id="contract-success">User</dd></div><div><dt>Inferred failures</dt><dd id="contract-failures">UserMissing | StoreUnavailable</dd></div><div><dt>Inferred services</dt><dd id="contract-with">Users</dd></div></dl></div></div><p id="contract-message" role="status"></p></form></section><section class="book-index" id="book" aria-labelledby="book-heading"><h2 id="book-heading">The mini book.</h2><nav class="chapter-index" aria-label="Book chapters"><a href="#orientation">What Effektive is</a><a href="#values">Values and types</a><a href="#contracts">Function contracts</a><a href="#users-foundation">One domain, two languages</a><a href="#lookup-update">Lookup and update</a><a href="#pipelines-collections">Pipelines and collections</a><a href="#control">Recovery and provision</a><a href="#payment">A payment pipeline</a><a href="#nominal-types">Type identity</a><a href="#core1-showcase">Core 1 in practice</a><a href="#modules-reference">Modules and typed IR</a></nav></section><div class="layout" id="reader"><details class="contents-menu"><summary>Chapters</summary><nav class="contents mobile-contents" aria-label="Mobile contents"><ol><li><a href="#orientation">What Effektive is</a></li><li><a href="#values">Values and types</a></li><li><a href="#contracts">Function contracts</a></li><li><a href="#users-foundation">One domain, two languages</a></li><li><a href="#lookup-update">Lookup and update</a></li><li><a href="#pipelines-collections">Pipelines and collections</a></li><li><a href="#control">Recovery and provision</a></li><li><a href="#payment">A payment pipeline</a></li><li><a href="#nominal-types">Type identity</a></li><li><a href="#core1-showcase">Core 1 in practice</a></li><li><a href="#modules-reference">Modules and typed IR</a></li></ol><p class="contents-title resources-title">Source and evidence</p><a class="resource" href="typed-ir.ts">Typed IR model</a><a class="resource" href="log.ir.json">Manual IR fixture</a><a class="resource" href="effektive-validation.txt">Validation scope</a><a class="resource" href="effektive-examples/users-service.eff">Users contract</a><a class="resource" href="effektive-examples/users.eff">Users example</a><a class="resource" href="effektive-examples/pay.eff">Payment example</a><a class="resource" href="effektive-examples/core1.eff">Core 1 example</a><a class="resource" href="effektive-examples/main.eff">Application boundary</a></nav></details><nav class="contents" aria-label="Contents"><ol><li><a href="#orientation">What Effektive is</a></li><li><a href="#values">Values and types</a></li><li><a href="#contracts">Function contracts</a></li><li><a href="#users-foundation">One domain, two languages</a></li><li><a href="#lookup-update">Lookup and update</a></li><li><a href="#pipelines-collections">Pipelines and collections</a></li><li><a href="#control">Recovery and provision</a></li><li><a href="#payment">A payment pipeline</a></li><li><a href="#nominal-types">Type identity</a></li><li><a href="#core1-showcase">Core 1 in practice</a></li><li><a href="#modules-reference">Modules and typed IR</a></li></ol><p class="contents-title resources-title">Source and evidence</p><a class="resource" href="typed-ir.ts">Typed IR model</a><a class="resource" href="log.ir.json">Manual IR fixture</a><a class="resource" href="effektive-validation.txt">Validation scope</a><a class="resource" href="effektive-examples/users-service.eff">Users contract</a><a class="resource" href="effektive-examples/users.eff">Users example</a><a class="resource" href="effektive-examples/pay.eff">Payment example</a><a class="resource" href="effektive-examples/core1.eff">Core 1 example</a><a class="resource" href="effektive-examples/main.eff">Application boundary</a></nav>
-<article class="main" id="content"><section class="section" id="orientation" aria-labelledby="heading-orientation"><h2 id="heading-orientation">What Effektive is</h2><p class="lead">Effektive is a small functional language that compiles to Effect-TS.</p><p>Effektive combines immutable data, arrow functions, pattern matching, and typed service operations. A program reads like direct TypeScript, while each function contract records expected failures and required capabilities.</p>
+<article class="main" id="content"><section class="section" id="orientation" aria-labelledby="heading-orientation"><h2 id="heading-orientation">What Effektive is</h2><p class="lead">Effektive is a small functional language that compiles to Effect-TS.</p><p>Effektive combines immutable data, arrow functions, pattern matching, and typed service operations. The arrow <code>~&gt;</code> marks a function that runs effects, and <code>=&gt;</code> marks a pure function. A program reads like direct TypeScript, while each function contract records expected failures and required capabilities.</p>
 <p>The transpiler turns each contract into an Effect-TS type. A function that returns A, fails with E, and requires R becomes Effect.Effect&lt;A, E, R&gt;.</p>
 <p>Services become Context services, and providers become Layer values. Records, types with identity, and errors become Schema declarations. Options become Option values.</p>
 <p>The transpiler targets the effect core modules and selected modules from the Effect ecosystem. The table names each module and its role.</p>
@@ -103,7 +103,7 @@ const rename = (user: User, name: Name): User =&gt; { ...user, name }</code></pr
 
 const add = (a: Count, b: Count): Count =&gt; a + b
 
-export const load = (id: UserId): Option&lt;User&gt; =&gt;
+export const load = (id: UserId): Option&lt;User&gt; ~&gt;
   Users.find(id)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-contracts"><pre tabindex="0"><code class="language-typescript">type Count = number
 
 const add = (a: Count, b: Count): Count =&gt; a + b
@@ -125,7 +125,7 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>An inferred exported input validates unknown data inside the Effect.</p>
 <p>That entry check adds SchemaError to the inferred failure set. A written fails clause must list SchemaError. Interfaces without bodies keep omitted inputs as unknown.</p>
 <p>Execution mode is separate from failure and requirement sets. A provider can remove every requirement while the computation remains effectful. Empty sets can therefore describe either execution mode.</p>
-<p>Creating an arrow function is pure. Calling that function runs its body each time. Unbodied source function types default to effect execution in version 0.</p>
+<p>Creating an arrow function is pure. Calling that function runs its body each time. A function type shows its execution mode with its arrow: <code>=&gt;</code> for pure and <code>~&gt;</code> for effect.</p>
 <p>Nonempty failure or requirement sets imply effect execution. Empty sets do not imply purity. The transpiler must preserve the independently inferred execution mode.</p>
 <figure data-ui class="code" data-tabs data-check="book-blocks" data-check-requires="users-declarations book-contracts"><figcaption>Final-expression blocks</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">const activateAndCount = (user: User): Count =&gt; {
   const active = { ...user, active: true }
@@ -198,7 +198,7 @@ export class Users extends Context.Service&lt;Users, {
 <figure data-ui class="code" data-tabs data-check="users-lookup" data-check-requires="users-declarations"><figcaption>Lookup using the Users contract</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">imports Users from &quot;./users-service.eff&quot;
 import { User, UserId, UserMissing } from &quot;./users-service.eff&quot;
 
-const getUser = (id: UserId) =&gt;
+const getUser = (id: UserId) ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
     None =&gt; fail(UserMissing({ id }))
@@ -221,7 +221,7 @@ const getUser = (id: UserId): Effect.Effect&lt;
 <figure data-ui class="code" data-tabs data-check="users" data-check-requires="users-declarations users-lookup"><figcaption>Activate and save: direct calls and Effect sequencing <a href="effektive-examples/activation.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">const activate = (user: User) =&gt;
   { ...user, active: true }
 
-export const saveActive = (id: UserId): User =&gt; {
+export const saveActive = (id: UserId): User ~&gt; {
   const user = getUser(id)
   if (user.active) { user } else {
     const active = activate(user)
@@ -254,7 +254,7 @@ value |&gt; transform(a, b)    means transform(value, a, b)</code></pre></figure
     |&gt; filter((user) =&gt; user.active)
     |&gt; map((user) =&gt; user.name)
 
-export const listActiveNames = (): Name[] =&gt;
+export const listActiveNames = (): Name[] ~&gt;
   Users.all() |&gt; activeNames</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="users-collection"><pre tabindex="0"><code class="language-typescript">const activeNames = (
   users: ReadonlyArray&lt;User&gt;
 ): ReadonlyArray&lt;Name&gt; =&gt;
@@ -281,10 +281,10 @@ export const total = (amounts: Amount[]): Amount =&gt;
 
 export const total = (amounts: ReadonlyArray&lt;Amount&gt;): Amount =&gt;
   amounts.reduce((sum, amount) =&gt; sum + amount, 0)</code></pre></div></figure>
-<aside class="exercise"><h3>Exercise</h3><p>Why can a callback type with empty effect sets fail a pure callback requirement?</p><details><summary>Show the answer</summary><p>An unmarked function type defaults to effect execution, and empty effect sets do not change that default. The pure modifier declares a pure function type.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 6"><a href="#lookup-update">Previous: Lookup and update</a><a href="#control">Next: Recovery and provision</a></nav></section><section class="section" id="control" aria-labelledby="heading-control"><h2 id="heading-control">Recovery and provision</h2><p class="lead">Effektive controls an operation through explicit syntax and suspended expressions.</p><p>A typed catch handles matching failures from its protected block. Unhandled failures continue to the caller. Catch does not intercept defects or cancellation.</p>
+<aside class="exercise"><h3>Exercise</h3><p>Why can a callback type with empty effect sets fail a pure callback requirement?</p><details><summary>Show the answer</summary><p>A callback type with <code>~&gt;</code> is an effect type, and empty effect sets do not change its mode. Only a callback type with <code>=&gt;</code> is pure.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 6"><a href="#lookup-update">Previous: Lookup and update</a><a href="#control">Next: Recovery and provision</a></nav></section><section class="section" id="control" aria-labelledby="heading-control"><h2 id="heading-control">Recovery and provision</h2><p class="lead">Effektive controls an operation through explicit syntax and suspended expressions.</p><p>A typed catch handles matching failures from its protected block. Unhandled failures continue to the caller. Catch does not intercept defects or cancellation.</p>
 <figure data-ui class="code" data-tabs data-check="users"><figcaption>Recovery using chapters 4 and 5 declarations <a href="effektive-examples/activation-label.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Label = string
 
-export const activationLabel = (id: UserId): Label =&gt;
+export const activationLabel = (id: UserId): Label ~&gt;
   try {
     saveActive(id)
     &quot;active&quot;
@@ -304,7 +304,7 @@ export const activationLabel = (id: UserId): Effect.Effect&lt;
 )</code></pre></div></figure>
 <p>This recovery pair uses 135 non-whitespace characters in Effektive and 230 in Effect-TS, including the <code>Label</code> alias and the exported signatures. Shared declarations and <code>saveActive</code> are excluded from both counts. The Effect-TS version uses <code>Effect.as</code> to replace a successful result and <code>Effect.catchTag</code> to recover a missing user. Effektive writes the sequence and typed catch directly; both versions let storage failures continue to the caller.</p>
 <p>retry lazily suspends its job expression so it can re-run it on each attempt. Every service method called inside the retried job must be declared readonly or idempotent, so unannotated service operations fail closed instead of silently re-running. The function below runs its first attempt and allows two more attempts. Each attempt can perform the readonly Users.find operation again.</p>
-<figure data-ui class="code" data-tabs data-check="users"><figcaption>Retry using chapter 4 declarations <a href="effektive-examples/retry-lookup.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export const lookupWithRetry = (id: UserId): Option&lt;User&gt; =&gt;
+<figure data-ui class="code" data-tabs data-check="users"><figcaption>Retry using chapter 4 declarations <a href="effektive-examples/retry-lookup.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export const lookupWithRetry = (id: UserId): Option&lt;User&gt; ~&gt;
   retry(Users.find(id), { times: 2 })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="users-retry"><pre tabindex="0"><code class="language-typescript">export const lookupWithRetry = (id: UserId): Effect.Effect&lt;
   Option.Option&lt;User&gt;,
   StoreUnavailable,
@@ -322,13 +322,13 @@ export const activationLabel = (id: UserId): Effect.Effect&lt;
   sendReceipt(to: Email, receipt: Receipt): void fails GatewayUnavailable
 }
 
-export const loadOrder = (id: OrderId): Order with Billing.fetch =&gt;
+export const loadOrder = (id: OrderId): Order with Billing.fetch ~&gt;
   retry(Billing.fetch(id), { times: 2 })
 
-export const collectPayment = (key: ChargeKey, order: Order): Receipt with Billing.charge =&gt;
+export const collectPayment = (key: ChargeKey, order: Order): Receipt with Billing.charge ~&gt;
   retry(Billing.charge(key, order.totalCents), { times: 2 })
 
-export const notifyCustomer = (receipt: Receipt, to: Email): void with Billing.sendReceipt =&gt;
+export const notifyCustomer = (receipt: Receipt, to: Email): void with Billing.sendReceipt ~&gt;
   // Calling retry(Billing.sendReceipt(...), { times: 2 }) gives requirement-contract/003.
   Billing.sendReceipt(to, receipt)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-retry-safety"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
 
@@ -362,7 +362,7 @@ export const notifyCustomer = (receipt: Receipt, to: Email): Effect.Effect&lt;vo
 <p><code>readonly</code> marks reads with no observable effect, and <code>idempotent</code> marks effects that a retry after a failure does not repeat; unannotated methods such as <code>sendReceipt</code> fail closed if placed inside <code>retry</code> (<code>requirement-contract/003</code>). Both modifiers are contextual before a service method name.</p>
 <figure data-ui class="code" data-tabs data-check="users"><figcaption>Provider execution</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">import { UsersLive } from &quot;host:providers&quot;
 
-export const runLookup = (id: UserId): Option&lt;User&gt; =&gt;
+export const runLookup = (id: UserId): Option&lt;User&gt; ~&gt;
   provide(UsersLive, lookupWithRetry(id))</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="users-provider"><pre tabindex="0"><code class="language-typescript">import { UsersLive } from &quot;./users-live.ts&quot;
 
 const runLookup = (id: UserId): Effect.Effect&lt;
@@ -403,10 +403,10 @@ imports Orders from &quot;./payment-services.eff&quot;
 imports Payments from &quot;./payment-services.eff&quot;
 import { Order, OrderId, OrderNotFound } from &quot;./payment-services.eff&quot;
 
-const findOrder = (id: OrderId) =&gt;
+const findOrder = (id: OrderId) ~&gt;
   Orders.find(id) ?? fail(OrderNotFound({ id }))
 
-const chargeOrder = (order: Order) =&gt; {
+const chargeOrder = (order: Order) ~&gt; {
   retry(Payments.charge(order.totalCents), { times: 2 })
   order
 }
@@ -414,12 +414,12 @@ const chargeOrder = (order: Order) =&gt; {
 const markPaid = (order: Order) =&gt;
   { ...order, status: &quot;paid&quot; }
 
-const saveOrder = (order: Order) =&gt; {
+const saveOrder = (order: Order) ~&gt; {
   Orders.save(order)
   order
 }
 
-export const pay = (id: OrderId): Order =&gt;
+export const pay = (id: OrderId): Order ~&gt;
   id
     |&gt; findOrder
     |&gt; chargeOrder
@@ -523,7 +523,7 @@ const pay = (id: OrderId): Effect.Effect&lt;
 
 const amount = (value: Positive): Positive =&gt; value
 
-export const readAmount = (input): Positive =&gt; amount(input.amount)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
+export const readAmount = (input): Positive ~&gt; amount(input.amount)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
 
 const $Int = Schema.Finite.check(
   Schema.makeFilter(
@@ -747,7 +747,7 @@ const price = (rule: Rule, base: Cents): Cents =&gt;
 <aside class="exercise"><h3>Exercise</h3><p>Why does reprice reject a Paid value, although Paid has the fields id and total?</p><details><summary>Show the answer</summary><p>Pending and Paid are different types with identity. Each has its own tag, so the field types do not decide the match.</p></details></aside><nav class="section-nav" aria-label="Navigation for section 9"><a href="#payment">Previous: A payment pipeline</a><a href="#core1-showcase">Next: Core 1 in practice</a></nav></section><section class="section" id="core1-showcase" aria-labelledby="heading-core1-showcase"><h2 id="heading-core1-showcase">Core 1 in practice</h2><p class="lead">Scopes supervise concurrent work, schedules shape streams, and Schemas control field presence and service-backed decoding.</p><p>These are implemented source forms. The compiler checks the <a href="effektive-examples/core1.eff">full Effektive example</a>; every Effect-TS tab is checked against Effect 4.1.2.</p>
 <figure data-ui class="code" data-tabs data-check="book-core1-scope"><figcaption>A scoped child closes with its parent <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
 
-export const supervised = (): Int =&gt;
+export const supervised = (): Int ~&gt;
   scoped({
     forkScoped(3)
     3
@@ -789,7 +789,7 @@ const shiftedField: SchemaOptional&lt;Int, Int, Read.next&gt; =
   schemaOptionalTransform(
     optional,
     optional,
-    (value: Option&lt;Int&gt;): Option&lt;Int&gt; =&gt;
+    (value: Option&lt;Int&gt;): Option&lt;Int&gt; ~&gt;
       match value {
         Some(score) =&gt; Some(Read.next(score)),
         None =&gt; None
@@ -800,12 +800,12 @@ const shifted: Schema&lt;Optional, Optional, Read.next&gt; =
   schemaStruct({ score: shiftedField })
 const defaulted: Schema&lt;Required, Optional, Defaults.make&gt; =
   schemaStruct({
-    score: schemaDefaultKey(integer, (): Int =&gt; Defaults.make())
+    score: schemaDefaultKey(integer, (): Int ~&gt; Defaults.make())
   })
 
-export const readShifted = (input: unknown): Optional =&gt;
+export const readShifted = (input: unknown): Optional ~&gt;
   schemaDecode(shifted, input)
-export const readDefault = (input: unknown): Required =&gt;
+export const readDefault = (input: unknown): Required ~&gt;
   schemaDecode(defaulted, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-schema"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
 
 const Int = Schema.Finite.check(Schema.makeFilter(
@@ -891,7 +891,7 @@ const checkedName: Schema&lt;Name, Name, Validation.accept&gt; =
   schemaTransform(
     name,
     name,
-    (value: Name): Name =&gt; Validation.accept(value),
+    (value: Name): Name ~&gt; Validation.accept(value),
     (value: Name): Option&lt;Name&gt; =&gt; Some(value)
   )
 export const fallbackName: Schema&lt;Name, Name, Validation.accept&gt; =
@@ -982,8 +982,8 @@ const name: Schema&lt;Name&gt; = schema()
 export const defaultedNull: Schema&lt;RequiredName, NullableRecord&gt; = schemaStruct({
   name: schemaDefaultKey(name, (): Name =&gt; &quot;Anonymous&quot;, { on: &quot;null&quot; })
 })
-export const readMissingName = (): RequiredName =&gt; schemaDecode(defaultedNull, {})
-export const readClearedName = (): RequiredName =&gt; schemaDecode(defaultedNull, { name: null })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-null-default"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
+export const readMissingName = (): RequiredName ~&gt; schemaDecode(defaultedNull, {})
+export const readClearedName = (): RequiredName ~&gt; schemaDecode(defaultedNull, { name: null })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-null-default"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
 
 const DefaultedNull = Schema.Struct({
   name: Schema.optionalKey(Schema.NullOr(Schema.String)).pipe(
@@ -1013,8 +1013,8 @@ const wireText: Schema&lt;Text&gt; = schema()
 const integer: Schema&lt;Int&gt; = schema()
 const wireScore: Schema&lt;Int, Text, Wire.parse, Wire.print&gt; = schemaTransform(
   wireText, integer,
-  (value: Text): Int =&gt; Wire.parse(value),
-  (value: Int): Text =&gt; Wire.print(value)
+  (value: Text): Int ~&gt; Wire.parse(value),
+  (value: Int): Text ~&gt; Wire.print(value)
 )
 export const encodedDefault: Schema&lt;RequiredScore, WireRecord, Wire.parse, Wire.print&gt; =
   schemaStruct({ score: schemaDefaultKey(wireScore,
@@ -1046,7 +1046,7 @@ type ConstructorRecord = { score: Int }
 const integer: Schema&lt;Int&gt; = schema()
 const constructorRecord: Schema&lt;ConstructorRecord&gt; = schemaStruct({ score: integer })
 
-export const makeScore = (input: ConstructorInput): ConstructorRecord =&gt; {
+export const makeScore = (input: ConstructorInput): ConstructorRecord ~&gt; {
   const score = match input.score { Some(value) =&gt; value, None =&gt; 4 }
   schemaMake(constructorRecord, { score: score })
 }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
@@ -1074,7 +1074,7 @@ export const nestedDefaults: Schema&lt;NestedRecord, NestedRecord, never, never,
     (): DefaultInput =&gt; ({})) })
 export const constructorDefaultsList: Schema&lt;DefaultRecord[], DefaultRecord[], never, never, DefaultInput[]&gt; =
   schemaArray(constructorDefaults)
-export const constructDefaults = (input: NestedInput): NestedRecord =&gt;
+export const constructDefaults = (input: NestedInput): NestedRecord ~&gt;
   schemaMake(nestedDefaults, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor-metadata"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
 
 const Integer = Schema.Finite.check(Schema.makeFilter(
@@ -1109,7 +1109,7 @@ export const wireDefaultSettings: Schema&lt;SettingsRecord, SettingsWire, never,
     (): DefaultRecord =&gt; { score: 8 }) })
 export const optionalSettings: Schema&lt;SettingsWire, NullableSettingsWire, never, never, OptionalSettingsInput&gt; =
   schemaStruct({ settings: schemaNullToMissingKey(constructorDefaults) })
-export const constructSettings = (input: SettingsInput): SettingsRecord =&gt;
+export const constructSettings = (input: SettingsInput): SettingsRecord ~&gt;
   schemaMake(wireDefaultSettings, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor-optional"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
 
 const Integer = Schema.Finite.check(Schema.makeFilter(
@@ -1146,7 +1146,7 @@ export const treeDefaults: Schema&lt;Tree, Tree, never, never, TreeInput&gt; = s
       children: schemaConstructorDefault(schemaArray(self), (): TreeInput[] =&gt; [])
     })
 )
-export const constructTree = (input: TreeInput): Tree =&gt;
+export const constructTree = (input: TreeInput): Tree ~&gt;
   schemaMake(treeDefaults, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor-recursive"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
 
 type Tree = { readonly score: number; readonly children: ReadonlyArray&lt;Tree&gt; }
@@ -1184,8 +1184,8 @@ const integer: Schema&lt;Int&gt; = schema()
 const wireText: Schema&lt;Text&gt; = schema()
 const wireScore: Schema&lt;Int, Text, Wire.parse, Wire.print&gt; = schemaTransform(
   wireText, integer,
-  (value: Text): Int =&gt; Wire.parse(value),
-  (value: Int): Text =&gt; Wire.print(value)
+  (value: Text): Int ~&gt; Wire.parse(value),
+  (value: Int): Text ~&gt; Wire.print(value)
 )
 export const wireTree: Schema&lt;Tree, WireTree, Wire.parse, Wire.print, TreeInput&gt; = schemaRecursive(
   (self: Schema&lt;Tree, WireTree, Wire.parse, Wire.print, TreeInput&gt;): Schema&lt;Tree, WireTree, Wire.parse, Wire.print, TreeInput&gt; =&gt;
@@ -1194,11 +1194,11 @@ export const wireTree: Schema&lt;Tree, WireTree, Wire.parse, Wire.print, TreeInp
       children: schemaConstructorDefault(schemaArray(self), (): TreeInput[] =&gt; [])
     })
 )
-export const readWireTree = (input: unknown): Tree =&gt;
+export const readWireTree = (input: unknown): Tree ~&gt;
   schemaDecode(wireTree, input)
-export const writeWireTree = (input: Tree): WireTree =&gt;
+export const writeWireTree = (input: Tree): WireTree ~&gt;
   schemaEncode(wireTree, input)
-export const constructWireTree = (input: TreeInput): Tree =&gt;
+export const constructWireTree = (input: TreeInput): Tree ~&gt;
   schemaMake(wireTree, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-recursive-wire"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema, SchemaIssue, SchemaTransformation } from &quot;effect&quot;
 
 type Tree = { readonly score: number; readonly children: ReadonlyArray&lt;Tree&gt; }
@@ -1243,7 +1243,7 @@ export const optionalDefaultField: SchemaOptionalConstructorDefault&lt;Int&gt; =
   schemaConstructorDefault(schemaOptionalKey(integer), (): Int =&gt; 4)
 export const optionalDefaultScores: Schema&lt;Optional&gt; =
   schemaStruct({ score: optionalDefaultField })
-export const makeDualDefaults = (input: Optional): Required =&gt;
+export const makeDualDefaults = (input: Optional): Required ~&gt;
   schemaMake(dualDefaultScores, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor-fields"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
 
 const Integer = Schema.Finite.check(Schema.makeFilter(
@@ -1275,9 +1275,9 @@ export const adapterAfterDefaults: Schema&lt;Required, Optional, never, never, O
   schemaStruct({ score: adapterAfterDefault })
 export const optionAfterDefaults: Schema&lt;OptionScores, Optional&gt; =
   schemaStruct({ score: schemaOptionFromOptionalKey(constructorFirst) })
-export const makeAdapterAfterDefault = (input: Optional): Required =&gt;
+export const makeAdapterAfterDefault = (input: Optional): Required ~&gt;
   schemaMake(adapterAfterDefaults, input)
-export const makeAdaptedOption = (input: OptionScores): OptionScores =&gt;
+export const makeAdaptedOption = (input: OptionScores): OptionScores ~&gt;
   schemaMake(optionAfterDefaults, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-constructor-order"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema } from &quot;effect&quot;
 
 const Integer = Schema.Finite.check(Schema.makeFilter(
@@ -1311,9 +1311,9 @@ export const defaultedTree: Schema&lt;Tree,DefaultWireTree,never,never,TreeInput
         (): Tree[] =&gt; [{ score: 8, children: [] }])
     })
 )
-export const makeDefaultedTree = (input: TreeInput): Tree =&gt;
+export const makeDefaultedTree = (input: TreeInput): Tree ~&gt;
   schemaMake(defaultedTree, input)
-export const readDefaultedTree = (input: unknown): Tree =&gt;
+export const readDefaultedTree = (input: unknown): Tree ~&gt;
   schemaDecode(defaultedTree, input)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-recursive-adapters"><pre tabindex="0"><code class="language-typescript">import { Effect, Schema } from &quot;effect&quot;
 
 type Tree = { readonly score: number; readonly children: ReadonlyArray&lt;Tree&gt; }
@@ -1343,7 +1343,7 @@ import {
 } from &quot;./users-service.eff&quot;
 import { getUser } from &quot;./users.eff&quot;
 
-export const load = (id: UserId): User =&gt; getUser(id)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Effect } from &quot;effect&quot;
+export const load = (id: UserId): User ~&gt; getUser(id)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Effect } from &quot;effect&quot;
 import { type User, type UserId, UserMissing, StoreUnavailable, Users } from &quot;./users-service.ts&quot;
 import { getUser } from &quot;./users.ts&quot;
 
@@ -1363,7 +1363,7 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>The transpiler parses source, resolves identities, infers inputs and effects, checks contracts, specializes builtins, and emits typed IR.</p>
 <p>IR version 12 records predicates, checked input contracts, entry validation, replayability modifiers, and proof certificates. Its Effect-TS backend emits TypeScript from checked IR.</p>
 <p>Resolution assigns stable identities to types, errors, services, capabilities, values, and locals. Equal names in different modules do not identify the same declaration.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Source form</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>A fails E with R</td><td>A function succeeds with A, can fail with E, and requires R. The compiler infers an omitted fails E from the body.</td></tr><tr><td>fail(ErrorName({ fields }))</td><td>End the normal path with one declared error value.</td></tr><tr><td>match value { Some(x) =&gt; ..., None =&gt; ... }</td><td>Inspect an option with complete coverage.</td></tr><tr><td>try { expression } catch { ErrorName(e) =&gt; ... }</td><td>Handle matching typed failures from one protected expression.</td></tr><tr><td>value |&gt; f(a)</td><td>Evaluate value once, then call f(value, a).</td></tr><tr><td>retry(op(), { times: 2 })</td><td>Run one attempt and permit two additional attempts for readonly or idempotent operations.</td></tr><tr><td>provide(P, op())</td><td>Run op with capabilities supplied by provider P.</td></tr><tr><td>{ ...record, field: value }</td><td>Create a record with one immutable update.</td></tr><tr><td>type Name = T</td><td>Declare a type. It has identity by name unless T is a union with a non-literal member or a bare name. A record that a union of its module lists is a tagged record.</td></tr><tr><td>type Name = T where value =&gt; predicate</td><td>Add a checked concrete predicate to an identity or tagged record.</td></tr><tr><td>map, filter, fold</td><td>Traverse arrays (or streams via map) with optional concurrency for map. An effectful callback or concurrency option gives the call effect execution mode.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Source form</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>A fails E with R</td><td>A function succeeds with A, can fail with E, and requires R. The compiler infers an omitted fails E from the body.</td></tr><tr><td>(x: A): B ~&gt; body</td><td>A function that runs effects. A pure function uses <code>=&gt;</code>. The compiler checks the arrow against the body.</td></tr><tr><td>fail(ErrorName({ fields }))</td><td>End the normal path with one declared error value.</td></tr><tr><td>match value { Some(x) =&gt; ..., None =&gt; ... }</td><td>Inspect an option with complete coverage.</td></tr><tr><td>try { expression } catch { ErrorName(e) =&gt; ... }</td><td>Handle matching typed failures from one protected expression.</td></tr><tr><td>value |&gt; f(a)</td><td>Evaluate value once, then call f(value, a).</td></tr><tr><td>retry(op(), { times: 2 })</td><td>Run one attempt and permit two additional attempts for readonly or idempotent operations.</td></tr><tr><td>provide(P, op())</td><td>Run op with capabilities supplied by provider P.</td></tr><tr><td>{ ...record, field: value }</td><td>Create a record with one immutable update.</td></tr><tr><td>type Name = T</td><td>Declare a type. It has identity by name unless T is a union with a non-literal member or a bare name. A record that a union of its module lists is a tagged record.</td></tr><tr><td>type Name = T where value =&gt; predicate</td><td>Add a checked concrete predicate to an identity or tagged record.</td></tr><tr><td>map, filter, fold</td><td>Traverse arrays (or streams via map) with optional concurrency for map. An effectful callback or concurrency option gives the call effect execution mode.</td></tr></tbody></table></div>
 <p>The IR resolves every reference to a stable identity. It separates ordinary calls from service operations. It preserves retry, provide, catch, constructions of types with identity, and source positions as explicit nodes.</p>
 <p>A pipeline needs no IR node. Lowering creates fresh bindings and ordinary call or service-operation nodes. This preserves single evaluation, stage order, and useful diagnostic positions.</p>
 <p>Acceptance fixtures must cover evaluation order, branch selection, failure propagation, contract rejection, closure deferral, retry, and provider resolution. Pipeline fixtures must also check stage identity.</p>

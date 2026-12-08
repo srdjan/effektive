@@ -58,7 +58,7 @@
     rename: {
       source: `imports Users from "./users-service.eff"
 
-export const rename = (id: UserId, name: Name): User => {
+export const rename = (id: UserId, name: Name): User ~> {
   const user = getUser(id)
   const renamed = { ...user, name }
   Users.save(renamed)
@@ -85,7 +85,7 @@ const rename = (id: UserId, name: Name): Effect.Effect<
     displayName: {
       source: `imports Users from "./users-service.eff"
 
-export const displayName = (id: UserId): Name =>
+export const displayName = (id: UserId): Name ~>
   try {
     getUser(id).name
   } catch {
@@ -111,7 +111,7 @@ const displayName = (id: UserId): Effect.Effect<
     activeNames: {
       source: `imports Users from "./users-service.eff"
 
-export const activeNames = (): Name[] =>
+export const activeNames = (): Name[] ~>
   Users.all()
     |> filter(user => user.active)
     |> map(user => user.name)`,
