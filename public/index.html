@@ -7,7 +7,7 @@
 export const getUser = (id: UserId): User ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
-    None =&gt; fail(UserMissing({ id }))
+    None =&gt; fail(UserMissing({ id: id }))
   }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="explorer-getUser"><pre id="contract-effect" tabindex="0"><code class="language-typescript">import { type User, type UserId, UserMissing, StoreUnavailable, Users } from &quot;./users-service.ts&quot;
 
 const getUser = (id: UserId): Effect.Effect&lt;
@@ -201,7 +201,7 @@ import { User, UserId, UserMissing } from &quot;./users-service.eff&quot;
 const getUser = (id: UserId) ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
-    None =&gt; fail(UserMissing({ id }))
+    None =&gt; fail(UserMissing({ id: id }))
   }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="users-lookup"><pre tabindex="0"><code class="language-typescript">import { type User, type UserId, UserMissing, StoreUnavailable, Users } from &quot;./users-service.ts&quot;
 
 const getUser = (id: UserId): Effect.Effect&lt;
@@ -404,7 +404,7 @@ imports Payments from &quot;./payment-services.eff&quot;
 import { Order, OrderId, OrderNotFound } from &quot;./payment-services.eff&quot;
 
 const findOrder = (id: OrderId) ~&gt;
-  Orders.find(id) ?? fail(OrderNotFound({ id }))
+  Orders.find(id) ?? fail(OrderNotFound({ id: id }))
 
 const chargeOrder = (order: Order) ~&gt; {
   retry(Payments.charge(order.totalCents), { times: 2 })
@@ -571,10 +571,10 @@ type Cancelled = { id: OrderId, reason: Reason }
 type Order = Pending | Paid | Shipped | Cancelled
 
 const open = (id: OrderId, total: Cents): Pending =&gt;
-  Pending({ id, total })
+  Pending({ id: id, total: total })
 
 const reprice = (order: Pending, total: Cents): Pending =&gt;
-  { ...order, total }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-nominal-states"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+  { ...order, total: total }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-nominal-states"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
 
 const Int = Schema.Finite.check(
   Schema.makeFilter(

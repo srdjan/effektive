@@ -4,7 +4,7 @@ import { User, UserId, UserMissing, StoreUnavailable } from "./users-service.eff
 const getUser = (id: UserId) ~>
   match Users.find(id) {
     Some(user) => user,
-    None => fail(UserMissing({ id }))
+    None => fail(UserMissing({ id: id }))
   }
 
 const activate = (user: User) =>
