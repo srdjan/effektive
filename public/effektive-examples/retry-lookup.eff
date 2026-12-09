@@ -1,5 +1,4 @@
-imports Users from "./users-service.eff"
-import { User, UserId, StoreUnavailable } from "./users-service.eff"
+import { StoreUnavailable, User, UserId, Users } from "./users-service.eff"
 
-export const lookupWithRetry = (id: UserId): Option<User> ~>
+export const lookupWithRetry = (id: UserId): Option<User> with Users.find ~>
   retry(Users.find(id), { times: 2 })

@@ -23,10 +23,9 @@ export service Console {
 }
 
 // log.eff
-imports Console from &quot;./console-service.eff&quot;
-import { Message } from &quot;./console-service.eff&quot;
+import { Console, Message } from &quot;./console-service.eff&quot;
 
-export const log = (message: Message): void ~&gt;
+export const log = (message: Message): void with Console.print ~&gt;
   Console.print(message)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-log"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
 
 type Message = string
@@ -557,10 +556,9 @@ export class Users extends Context.Service&lt;Users, {
     StoreUnavailable
   &gt;
 }&gt;()(&quot;users-service#Users&quot;) {}</code></pre></div></figure>
-<figure data-ui class="code" data-tabs data-check="spec-users-lookup" data-check-requires="spec-users"><figcaption>A module imports the contract and uses the service</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">imports Users from &quot;./users-service.eff&quot;
-import { User, UserId, UserMissing } from &quot;./users-service.eff&quot;
+<figure data-ui class="code" data-tabs data-check="spec-users-lookup" data-check-requires="spec-users"><figcaption>A module imports the contract and uses the service</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">import { User, UserId, UserMissing, Users } from &quot;./users-service.eff&quot;
 
-export const getUser = (id: UserId): User ~&gt;
+export const getUser = (id: UserId): User with Users.find ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
     None =&gt; fail(UserMissing({ id: id }))
@@ -683,13 +681,12 @@ export service Names {
 }
 
 // names.eff
-imports Names from &quot;./names-service.eff&quot;
-import { Id, Name } from &quot;./names-service.eff&quot;
+import { Id, Name, Names } from &quot;./names-service.eff&quot;
 
-export const lookupAll = (ids: Id[]): Name[] ~&gt;
+export const lookupAll = (ids: Id[]): Name[] with Names.lookup ~&gt;
   ids |&gt; map((id) ~&gt; Names.lookup(id))
 
-export const joined = (ids: Id[]): Name ~&gt;
+export const joined = (ids: Id[]): Name with Names.lookup ~&gt;
   ids |&gt; fold(&quot;&quot;, (text, id) ~&gt; text + Names.lookup(id))</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-collections-effectful"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
 
 type Id = string
@@ -930,9 +927,7 @@ const fallback = (shape: Shape): Length =&gt;
 
 const label = (value: Circle | Missing): Label =&gt;
   value._tag === &quot;Circle&quot; ? &quot;circle&quot; : value.reason</code></pre></div></figure>
-<p>A tagged pattern without a binding lowers with a null binding. Pattern-bound values remain immutable and local to their arm.</p><nav class="section-nav" aria-label="Navigation for section 9"><a href="#pipelines">Previous: Pipelines and collections</a><a href="#recovery">Next: Failure and recovery</a></nav></section><section class="section" id="recovery" aria-labelledby="heading-recovery"><h2 id="heading-recovery">Failure and recovery</h2><figure data-ui class="code" data-tabs data-check="spec-recovery" data-check-requires="spec-users spec-users-lookup"><figcaption>Recover from a typed failure with try and catch</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">imports Users from &quot;./users-service.eff&quot;
-
-export const displayName = (id: UserId): Name ~&gt;
+<p>A tagged pattern without a binding lowers with a null binding. Pattern-bound values remain immutable and local to their arm.</p><nav class="section-nav" aria-label="Navigation for section 9"><a href="#pipelines">Previous: Pipelines and collections</a><a href="#recovery">Next: Failure and recovery</a></nav></section><section class="section" id="recovery" aria-labelledby="heading-recovery"><h2 id="heading-recovery">Failure and recovery</h2><figure data-ui class="code" data-tabs data-check="spec-recovery" data-check-requires="spec-users spec-users-lookup"><figcaption>Recover from a typed failure with try and catch</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export const displayName = (id: UserId): Name with Users.find ~&gt;
   try {
     getUser(id).name
   } catch {
@@ -965,10 +960,9 @@ export service Jobs {
 }
 
 // run-job.eff
-imports Jobs from &quot;./jobs-service.eff&quot;
-import { Text } from &quot;./jobs-service.eff&quot;
+import { Jobs, Text } from &quot;./jobs-service.eff&quot;
 
-export const runJob = (): Text ~&gt;
+export const runJob = (): Text with Jobs.run | Jobs.report | Jobs.close ~&gt;
   try {
     Jobs.run()
   } catch {
@@ -1031,19 +1025,18 @@ export service Jobs {
 }
 
 // polling.eff
-imports Jobs from &quot;./jobs-service.eff&quot;
-import { Count } from &quot;./jobs-service.eff&quot;
+import { Count, Jobs } from &quot;./jobs-service.eff&quot;
 
-export const fetchPatient = (): Count ~&gt;
+export const fetchPatient = (): Count with Jobs.fetch ~&gt;
   timeout(retry(Jobs.fetch(), {
     times: 3,
     while: (error) =&gt; error.message !== &quot;fatal&quot;
   }), 5s)
 
-export const poll = (): Count ~&gt;
+export const poll = (): Count with Jobs.fetch ~&gt;
   repeat(Jobs.fetch(), { times: 2 })
 
-export const settle = (): Count ~&gt; {
+export const settle = (): Count with Jobs.fetch ~&gt; {
   sleep(200ms)
   uninterruptible(Jobs.fetch())
 }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-control-time"><pre tabindex="0"><code class="language-typescript">import { Cause, Context, Effect, Schema } from &quot;effect&quot;
@@ -1308,7 +1301,7 @@ pipeStage    = QualifiedName [&quot;(&quot; arguments &quot;)&quot;]</code></pre
 <p>The effektive-lang compiler reports each diagnostic with a code that joins a category and a number, such as type-mismatch/003. A primitive type outside a type or error declaration gives declaration/013.</p>
 <p>The retired source operator <code>??</code> gives <code>syntax/020</code>. Replace it with an exhaustive match over the Option or nullable subject.</p>
 <figure data-ui class="code" data-tabs data-check="spec-diagnostics" data-check-requires="spec-users spec-users-lookup"><figcaption>An invalid program that the compiler rejects</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export const broken = (id: UserId): User
-  fails StoreUnavailable ~&gt; getUser(id)
+  fails StoreUnavailable with Users.find ~&gt; getUser(id)
 
 // Invalid: getUser can fail with UserMissing, but the written fails clause does not list it.</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">export const broken = (id: UserId): Effect.Effect&lt;User, StoreUnavailable, Users&gt; =&gt;
   // @ts-expect-error Effect-TS rejects the same contract: getUser can fail with UserMissing.
@@ -1477,36 +1470,36 @@ export const supervised = (): Effect.Effect&lt;Count&gt; =&gt;
 <p>Raw Scope values, broader Schema builders and issue construction, and direct package imports remain outside core 1.</p><nav class="section-nav" aria-label="Navigation for section 17"><a href="#diagnostics">Previous: Diagnostics and conformance</a><a href="#examples">Next: Examples and deferred work</a></nav></section>
 <section class="section" id="examples" aria-labelledby="heading-examples"><h2 id="heading-examples">Examples and deferred work</h2><div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><a href="effektive-examples/log.eff">effektive-examples/log.eff</a></td><td>A service declaration and one direct call.</td></tr><tr><td><a href="effektive-examples/collections.eff">effektive-examples/collections.eff</a></td><td>Pure data-first collection pipelines.</td></tr><tr><td><a href="effektive-examples/pay.eff">effektive-examples/pay.eff</a></td><td>A complete payment workflow with matching, retry, and immutable updates.</td></tr><tr><td><a href="effektive-examples/users-service.eff">effektive-examples/users-service.eff</a></td><td>The exported Users contract, its data types, and its errors.</td></tr><tr><td><a href="effektive-examples/users.eff">effektive-examples/users.eff</a></td><td>Lookup, update, recovery, and collection transformation in a reusable module.</td></tr><tr><td><a href="effektive-examples/main.eff">effektive-examples/main.eff</a></td><td>A separate application module that provides the imported user service.</td></tr><tr><td><a href="effektive-examples/axiomatic-hexagonal/README.md">effektive-examples/axiomatic-hexagonal/</a></td><td>Four-module Axiomatic Design + Hexagonal Architecture witness with architecture rules, scoped pool Layer, and design matrix.</td></tr><tr><td><a href="effektive-examples/core1.eff">effektive-examples/core1.eff</a></td><td>Scoped concurrency, scheduled stream batches, effectful optional Schema fields, guarded required-encoded fields, general union fallback, nullable field policies, default encoding strategies, missing-or-null defaults, encoded-value defaults, explicit construction factories, reusable constructor metadata, optional-adapter make inputs, guarded recursive constructor inputs, separate recursive wire types, constructor defaults on field descriptors, and explicit default propagation through adapter order.</td></tr></tbody></table></div>
 <p>The two figures below show users.eff and pay.eff in full. The payment figure also shows payment-services.eff, the contract that pay.eff imports. Each Effect-TS tab translates the complete example, including its exports.</p>
-<figure data-ui class="code" data-tabs data-check="spec-example-users" data-check-requires="spec-users"><figcaption>The complete Users workflow module <a href="effektive-examples/users.eff">View Users source</a> <a href="effektive-examples/users-service.eff">View contract source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">imports Users from &quot;./users-service.eff&quot;
-import {
+<figure data-ui class="code" data-tabs data-check="spec-example-users" data-check-requires="spec-users"><figcaption>The complete Users workflow module <a href="effektive-examples/users.eff">View Users source</a> <a href="effektive-examples/users-service.eff">View contract source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">import {
   Name,
   StoreUnavailable,
   User,
   UserId,
-  UserMissing
+  UserMissing,
+  Users
 } from &quot;./users-service.eff&quot;
 
-export const getUser = (id: UserId): User ~&gt;
+export const getUser = (id: UserId): User with Users.find ~&gt;
   match Users.find(id) {
     Some(user) =&gt; user,
     None =&gt; fail(UserMissing({ id: id }))
   }
 
-export const rename = (id: UserId, name: Name): User ~&gt; {
+export const rename = (id: UserId, name: Name): User with Users.find | Users.save ~&gt; {
   const user = getUser(id)
   const renamed = { ...user, name: name }
   Users.save(renamed)
   renamed
 }
 
-export const displayName = (id: UserId): Name ~&gt;
+export const displayName = (id: UserId): Name with Users.find ~&gt;
   try {
     getUser(id).name
   } catch {
     UserMissing(error) =&gt; &quot;Guest&quot;
   }
 
-export const activeNames = (): Name[] ~&gt;
+export const activeNames = (): Name[] with Users.all ~&gt;
   Users.all()
     |&gt; filter((user) =&gt; user.active)
     |&gt; map((user) =&gt; user.name)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-example-users"><pre tabindex="0"><code class="language-typescript">import { Effect, Option } from &quot;effect&quot;
@@ -1579,9 +1572,13 @@ export service Payments {
 }
 
 // pay.eff
-imports Orders from &quot;./payment-services.eff&quot;
-imports Payments from &quot;./payment-services.eff&quot;
-import { Order, OrderId, OrderNotFound } from &quot;./payment-services.eff&quot;
+import {
+  Order,
+  OrderId,
+  OrderNotFound,
+  Orders,
+  Payments
+} from &quot;./payment-services.eff&quot;
 
 const findOrder = (id: OrderId) ~&gt;
   match Orders.find(id) {
@@ -1602,7 +1599,8 @@ const saveOrder = (order: Order) ~&gt; {
   order
 }
 
-export const pay = (id: OrderId): Order ~&gt;
+export const pay = (id: OrderId): Order
+  with Orders.find | Orders.save | Payments.charge ~&gt;
   id
     |&gt; findOrder
     |&gt; chargeOrder

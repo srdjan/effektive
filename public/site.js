@@ -56,9 +56,7 @@
       effect: document.querySelector("#contract-effect > code")?.textContent,
     },
     rename: {
-      source: `imports Users from "./users-service.eff"
-
-export const rename = (id: UserId, name: Name): User ~> {
+      source: `export const rename = (id: UserId, name: Name): User with Users.find | Users.save ~> {
   const user = getUser(id)
   const renamed = { ...user, name }
   Users.save(renamed)
@@ -83,9 +81,7 @@ const rename = (id: UserId, name: Name): Effect.Effect<
 })`,
     },
     displayName: {
-      source: `imports Users from "./users-service.eff"
-
-export const displayName = (id: UserId): Name ~>
+      source: `export const displayName = (id: UserId): Name with Users.find ~>
   try {
     getUser(id).name
   } catch {
@@ -109,9 +105,7 @@ const displayName = (id: UserId): Effect.Effect<
 )`,
     },
     activeNames: {
-      source: `imports Users from "./users-service.eff"
-
-export const activeNames = (): Name[] ~>
+      source: `export const activeNames = (): Name[] with Users.all ~>
   Users.all()
     |> filter(user => user.active)
     |> map(user => user.name)`,

@@ -1,5 +1,4 @@
-imports Users from "./users-service.eff"
-import { User, UserId, UserMissing, StoreUnavailable } from "./users-service.eff"
+import { StoreUnavailable, User, UserId, UserMissing, Users } from "./users-service.eff"
 
 const getUser = (id: UserId) ~>
   match Users.find(id) {
@@ -10,7 +9,7 @@ const getUser = (id: UserId) ~>
 const activate = (user: User) =>
   { ...user, active: true }
 
-export const saveActive = (id: UserId): User ~> {
+export const saveActive = (id: UserId): User with Users.find | Users.save ~> {
   const user = getUser(id)
   if (user.active) { user } else {
     const active = activate(user)
@@ -21,7 +20,7 @@ export const saveActive = (id: UserId): User ~> {
 
 type Label = string
 
-export const activationLabel = (id: UserId): Label ~>
+export const activationLabel = (id: UserId): Label with Users.find | Users.save ~>
   try {
     saveActive(id)
     "active"

@@ -1,5 +1,4 @@
-imports Console from "./console-service.eff"
-import { Message } from "./console-service.eff"
+import { Console, Message } from "./console-service.eff"
 
-export const log = (message: Message): void ~>
+export const log = (message: Message): void with Console.print ~>
   Console.print(message)

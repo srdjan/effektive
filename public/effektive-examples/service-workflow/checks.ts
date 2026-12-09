@@ -6,10 +6,12 @@ import {
   Effect,
   Exit,
   Fiber,
+  Layer,
   Option,
   Schema,
 } from "effect";
 import { TestClock } from "effect/testing";
+import { StoreLive } from "./adapter.ts";
 import { CatalogFailure, InvalidOrder, StoreFailure } from "./contracts.ts";
 import { makeDriver, sqlFailure } from "./driver.ts";
 import { submit } from "./workflow.ts";
@@ -27,7 +29,9 @@ const failure = <A, E>(exit: Exit.Exit<A, E>): E => {
 
 Deno.test("service workflow returns a validated receipt and commits a parameterized statement", async () => {
   const driver = makeDriver();
-  const operation = submit(request).pipe(Effect.provide(driver.layer));
+  const operation = submit(request).pipe(
+    Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+  );
   assertEquals(driver.events, []);
   assertEquals(await run(operation), receipt);
   assertEquals(driver.committed, [receipt]);
@@ -56,7 +60,13 @@ Deno.test("invalid requests fail before any service or provider is invoked", asy
     }]
   ) {
     const error = failure(
-      await run(Effect.exit(submit(input).pipe(Effect.provide(driver.layer)))),
+      await run(
+        Effect.exit(
+          submit(input).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
+        ),
+      ),
     );
     assert(error instanceof Schema.SchemaError);
   }
@@ -67,7 +77,13 @@ Deno.test("invalid requests fail before any service or provider is invoked", asy
     }]
   ) {
     const error = failure(
-      await run(Effect.exit(submit(input).pipe(Effect.provide(driver.layer)))),
+      await run(
+        Effect.exit(
+          submit(input).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
+        ),
+      ),
     );
     assert(error instanceof InvalidOrder && error.reason === "request");
   }
@@ -84,7 +100,11 @@ Deno.test("catalog rejection and invalid prices start no transaction", async () 
     });
     const error = failure(
       await run(
-        Effect.exit(submit(request).pipe(Effect.provide(driver.layer))),
+        Effect.exit(
+          submit(request).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
+        ),
       ),
     );
     assert(
@@ -113,7 +133,9 @@ Deno.test("transient writes retry at five and ten milliseconds and replay gets a
             }
           }),
       });
-      const program = submit(request).pipe(Effect.provide(driver.layer));
+      const program = submit(request).pipe(
+        Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+      );
       for (let replay = 0; replay < 2; replay++) {
         const fiber = yield* Effect.forkChild(program);
         yield* Deferred.await(first);
@@ -159,7 +181,11 @@ Deno.test("retry exhaustion and permanent write errors roll back and release wit
     });
     const error = failure(
       await run(
-        Effect.exit(submit(request).pipe(Effect.provide(driver.layer))),
+        Effect.exit(
+          submit(request).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
+        ),
       ),
     );
     assert(error instanceof StoreFailure);
@@ -185,7 +211,11 @@ Deno.test("provider and lease failures remain permanent and release no absent co
   });
   const providerError = failure(
     await run(
-      Effect.exit(submit(request).pipe(Effect.provide(provider.layer))),
+      Effect.exit(
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, provider.layer)),
+        ),
+      ),
     ),
   );
   assert(
@@ -197,7 +227,13 @@ Deno.test("provider and lease failures remain permanent and release no absent co
     lease: () => Effect.fail(sqlFailure(true, "lease")),
   });
   const leaseError = failure(
-    await run(Effect.exit(submit(request).pipe(Effect.provide(lease.layer)))),
+    await run(
+      Effect.exit(
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, lease.layer)),
+        ),
+      ),
+    ),
   );
   assert(leaseError instanceof StoreFailure && leaseError.kind === "Permanent");
   assertEquals(lease.events, ["quote:book", "connect", "lease:1"]);
@@ -210,7 +246,13 @@ Deno.test("BEGIN failures release their connection without running the write", a
       phase === "begin" ? Effect.fail(sqlFailure(true, "begin")) : Effect.void,
   });
   const error = failure(
-    await run(Effect.exit(submit(request).pipe(Effect.provide(driver.layer)))),
+    await run(
+      Effect.exit(
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+        ),
+      ),
+    ),
   );
   assert(error instanceof StoreFailure && error.kind === "Permanent");
   assertEquals(driver.statements, []);
@@ -229,7 +271,11 @@ Deno.test("malformed receipt rows roll back staged writes", async () => {
     const driver = makeDriver({ rows: () => rows });
     const error = failure(
       await run(
-        Effect.exit(submit(request).pipe(Effect.provide(driver.layer))),
+        Effect.exit(
+          submit(request).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
+        ),
       ),
     );
     assert(
@@ -252,7 +298,13 @@ Deno.test("commit errors cannot become transient write retries even with mislead
       phase === "commit" ? Effect.fail(sqlFailure(true, "write")) : Effect.void,
   });
   const error = failure(
-    await run(Effect.exit(submit(request).pipe(Effect.provide(driver.layer)))),
+    await run(
+      Effect.exit(
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+        ),
+      ),
+    ),
   );
   assert(error instanceof StoreFailure && error.kind === "Permanent");
   assertEquals(driver.leases, 1);
@@ -271,7 +323,11 @@ Deno.test("execution defects roll back and bypass typed retries", async () => {
       phase === "write" ? Effect.die("write defect") : Effect.void,
   });
   const exit = await run(
-    Effect.exit(submit(request).pipe(Effect.provide(driver.layer))),
+    Effect.exit(
+      submit(request).pipe(
+        Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+      ),
+    ),
   );
   assert(
     Exit.isFailure(exit) && Cause.hasDies(exit.cause) &&
@@ -299,7 +355,11 @@ Deno.test("cleanup defects preserve a simultaneous transient body failure and pr
         broken === "release" ? Effect.die("release defect") : Effect.void,
     });
     const exit = await run(
-      Effect.exit(submit(request).pipe(Effect.provide(driver.layer))),
+      Effect.exit(
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+        ),
+      ),
     );
     assert(Exit.isFailure(exit) && Cause.hasDies(exit.cause));
     const error = failure(exit);
@@ -333,7 +393,9 @@ Deno.test("body cancellation waits for blocked rollback or release and commits n
           release: () => blocked === "release" ? cleanup : Effect.void,
         });
         const fiber = yield* Effect.forkChild(
-          submit(request).pipe(Effect.provide(driver.layer)),
+          submit(request).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
         );
         yield* Deferred.await(entered);
         const stagedBeforeShutdown = driver.staged.size;
@@ -388,7 +450,9 @@ Deno.test("cancellation during either retry delay prevents a later transaction",
               : Effect.void,
         });
         const fiber = yield* Effect.forkChild(
-          submit(request).pipe(Effect.provide(driver.layer)),
+          submit(request).pipe(
+            Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+          ),
         );
         yield* Deferred.await(first);
         yield* TestClock.adjust(afterAttempt === 1 ? 0 : 5);
@@ -423,7 +487,9 @@ Deno.test("interruption after commit begins waits for commit and release without
             : Effect.void,
       });
       const fiber = yield* Effect.forkChild(
-        submit(request).pipe(Effect.provide(driver.layer)),
+        submit(request).pipe(
+          Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+        ),
       );
       yield* Deferred.await(committing);
       const closing = yield* Effect.forkChild(
@@ -474,7 +540,9 @@ Deno.test("workflow test assertion failures unblock cleanup before joining child
           Effect.runPromiseExit(
             Effect.gen(function* () {
               const fiber = yield* Effect.forkChild(
-                submit(request).pipe(Effect.provide(driver.layer)),
+                submit(request).pipe(
+                  Effect.provide(Layer.provideMerge(StoreLive, driver.layer)),
+                ),
               );
               yield* Deferred.await(entered);
               if (stage === "started") assert(false, "injected assertion");

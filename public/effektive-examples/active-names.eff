@@ -1,10 +1,9 @@
-imports Users from "./users-service.eff"
-import { Name, User, StoreUnavailable } from "./users-service.eff"
+import { Name, StoreUnavailable, User, Users } from "./users-service.eff"
 
 const activeNames = (users: User[]) =>
   users
     |> filter((user) => user.active)
     |> map((user) => user.name)
 
-export const listActiveNames = (): Name[] ~>
+export const listActiveNames = (): Name[] with Users.all ~>
   Users.all() |> activeNames

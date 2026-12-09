@@ -1,6 +1,10 @@
-imports Orders from "./payment-services.eff"
-imports Payments from "./payment-services.eff"
-import { Order, OrderId, OrderNotFound } from "./payment-services.eff"
+import {
+  Order,
+  OrderId,
+  OrderNotFound,
+  Orders,
+  Payments
+} from "./payment-services.eff"
 
 const findOrder = (id: OrderId) ~>
   match Orders.find(id) {
@@ -21,7 +25,8 @@ const saveOrder = (order: Order) ~> {
   order
 }
 
-export const pay = (id: OrderId): Order ~>
+export const pay = (id: OrderId): Order
+  with Orders.find | Orders.save | Payments.charge ~>
   id
     |> findOrder
     |> chargeOrder
