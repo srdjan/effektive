@@ -121,7 +121,7 @@ Source Layers
 The compiler accepts Layer<Services,E,R>, layer(Service, acquire), and
 mergeLayers. It checks that an acquisition returns exactly the declared
 methods, preserves acquisition failures and requirements, and rejects
-overlapping services. provide accepts source Layer expressions. Runtime tests
+overlapping services. The host entry supplies source layers. Runtime tests
 cover merged providers and an acquisition that needs another service.
 
 Custom retry schedules
@@ -2126,7 +2126,7 @@ Owner-provided conversions remain callable. Existing open nominal types keep
 their behavior. Optional sealed metadata extends IR version 3.
 
 Pure function types require pure execution and empty effect rows. Unmarked
-function types retain effect execution. Empty rows do not make run or provide
+function types retain effect execution. Empty rows do not make run
 pure. Ordered import rules restrict resolved direct edges without selecting
 a platform. Services and Layers still provide platform composition.
 
