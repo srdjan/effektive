@@ -1579,12 +1579,12 @@ const saveOrder = (order: Order) ~&gt; {
 }
 
 export const pay = (id: OrderId): Order
-  with Orders.find | Orders.save | Payments.charge ~&gt;
-  id
-    |&gt; findOrder
-    |&gt; chargeOrder
-    |&gt; markPaid
-    |&gt; saveOrder</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-example-pay"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Option, Schema } from &quot;effect&quot;
+  with Orders.find | Orders.save | Payments.charge ~&gt; {
+  const order = findOrder(id)
+  const charged = chargeOrder(order)
+  const paid = markPaid(charged)
+  saveOrder(paid)
+}</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-example-pay"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Option, Schema } from &quot;effect&quot;
 
 type Cents = number
 type ChargeId = string

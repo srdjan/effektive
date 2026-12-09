@@ -6,4 +6,4 @@ const activeNames = (users: User[]) =>
     |> map((user) => user.name)
 
 export const listActiveNames = (): Name[] with Users.all ~>
-  Users.all() |> activeNames
+  activeNames(Users.all())

@@ -26,9 +26,9 @@ const saveOrder = (order: Order) ~> {
 }
 
 export const pay = (id: OrderId): Order
-  with Orders.find | Orders.save | Payments.charge ~>
-  id
-    |> findOrder
-    |> chargeOrder
-    |> markPaid
-    |> saveOrder
+  with Orders.find | Orders.save | Payments.charge ~> {
+  const order = findOrder(id)
+  const charged = chargeOrder(order)
+  const paid = markPaid(charged)
+  saveOrder(paid)
+}
