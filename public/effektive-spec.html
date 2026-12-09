@@ -1280,9 +1280,8 @@ tryExpr      = &quot;try&quot; block [catchClause] [finallyClause]
 catchClause  = &quot;catch&quot; &quot;{&quot; handler (&quot;,&quot; handler)* [&quot;,&quot;] &quot;}&quot;
 finallyClause = &quot;finally&quot; [&quot;(&quot; Name &quot;)&quot;] block
 handler      = (ErrorName | &quot;Defect&quot;) &quot;(&quot; Name &quot;)&quot; &quot;=&gt;&quot; expression
-ifExpr       = &quot;if&quot; &quot;(&quot; expression &quot;)&quot; block [&quot;else&quot; (block | ifExpr)]
-pipeExpr     = nonPipeExpr (&quot;|&gt;&quot; pipeStage)*
-pipeStage    = QualifiedName [&quot;(&quot; arguments &quot;)&quot;]</code></pre></figure>
+ifExpr       = &quot;if&quot; &quot;(&quot; expression &quot;)&quot; block [&quot;else&quot; (block | ifExpr)]</code></pre></figure>
+<p>The parser recognizes retired pipeline syntax to report migration diagnostics.</p>
 <p>A try needs at least one of catch and finally. A catch block holds at most one Defect handler. A using expression needs finally.</p>
 <p>The checker recognizes only the stated core. Unlisted JavaScript features do not become valid merely because the file resembles TypeScript.</p>
 <p>The grammar accepts a primitive type in every type position. The checker then applies the rule on primitive types in Data and types.</p>
