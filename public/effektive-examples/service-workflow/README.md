@@ -32,11 +32,11 @@ receipt rows before commit. Failed writes and invalid rows roll back before rele
 
 Only retryable statement failures become Transient StoreFailure values.
 Source allows two additional storage attempts, after five and ten milliseconds.
-Each attempt finishes cleanup before another lease. Catalog and provider
-acquisition occur once per workflow. Replaying one returned Effect starts
+Each attempt finishes cleanup before another lease. Catalog acquisition
+occurs once per workflow. The first save opens the SQL client, and later saves reuse it. Replaying one returned Effect starts
 a fresh workflow and retry budget.
 
-Provider, lease, BEGIN and COMMIT failures remain Permanent. Mixed causes
+Failures of the first connection (stage `provider`), lease, BEGIN and COMMIT remain Permanent. Mixed causes
 retain cleanup defects and prevent retry. Body interruption rolls back and
 awaits release. Interruption after COMMIT starts waits for commit and release;
 a committed row can remain. The application promises no exactly-once submission.
@@ -54,7 +54,7 @@ Gap item 9 remains deferred.
 
 The separate [integration driver](integration_driver.ts) supplies a loopback
 HTTP catalog and a temporary file-backed SQLite database through the same
-host contract and source workflow. After building this directory, run its
+Store layer and source workflow. After building this directory, run its
 [seven integration checks](integration_checks.ts) with Deno 2.9.7:
 
 ```sh

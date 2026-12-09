@@ -4,7 +4,6 @@
   const keywordNames = new Set([
     "as",
     "boolean",
-    "borrow",
     "catch",
     "class",
     "const",
@@ -25,10 +24,6 @@
     "new",
     "null",
     "number",
-    "opaque",
-    "provide",
-    "provider",
-    "provides",
     "pure",
     "readonly",
     "retry",

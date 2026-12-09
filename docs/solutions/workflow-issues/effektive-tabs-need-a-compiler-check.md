@@ -14,7 +14,7 @@ applies_when:
   - A figure gets a new data-check-requires entry
   - An example file in public/effektive-examples imports another file
   - An edit removes or changes a written fails or with clause in an Effektive example
-tags: [typecheck, effektive-tabs, data-check-requires, data-check-id, effektive-lang, spec-migration, r1, service-headers, website-examples, with-clause, fails-clause, emitted-typescript]
+tags: [typecheck, effektive-tabs, data-check-requires, data-check-id, effektive-lang, spec-migration, r1, website-examples, with-clause, fails-clause, emitted-typescript]
 ---
 
 # The site type check does not check the Effektive tabs, so compile them with effektive-lang
@@ -38,9 +38,9 @@ After a compiler rule change, check the Effektive side with the compiler itself,
    Walk the tree for the rule. For R1, report each `NamedType` node named `string`, `int`, `number`, or `boolean`, and each `LiteralType` node, that has no `TypeDecl` or `ErrorDecl` ancestor. The fragments in the figures `spec-pipe` and `spec-deferred` are not modules, so they give syntax findings. Those findings are expected.
 2. Build each figure with the figures that it requires. For each `data-check` unit, collect the Effektive blocks of its `data-check-requires` chain in dependency order. Add the own blocks of the unit last.
 
-   Write them to one `.eff` file in a copy of `/Users/srdjans/Code/effektive-lang/fixtures/examples`. The copy needs `effektive.json`, the `host` directory, and `users-live.ts`. Run `deno task effektive build <dir> --tsc` from effektive-lang. Expect 0 diagnostics. Only `spec-diagnostics` must give its documented `failure-contract/001`. This was confirmed again on 2026-11-04.
+   Write them to one `.eff` file in a copy of `/Users/srdjans/Code/effektive-lang/fixtures/examples`. The copy needs `effektive.json` and `users-live.ts`. Run `deno task effektive build <dir> --tsc` from effektive-lang. Expect 0 diagnostics. Only `spec-diagnostics` must give its documented `failure-contract/001`. This was confirmed again on 2026-11-04.
 
-   Some panels show more than one module. Each module starts after a `// <file>.eff` comment line, for example `// console-service.eff` and then `// log.eff` in the `spec-log` figure. Split such a panel at those lines and write each module to its own file. Do not join them into one file. Service headers (`imports Users from "./users-service.eff"`) must come before all ordinary imports and declarations, so a joined file gives a diagnostic.
+   Some panels show more than one module. Each module starts after a `// <file>.eff` comment line, for example `// console-service.eff` and then `// log.eff` in the `spec-log` figure. Split such a panel at those lines and write each module to its own file. Do not join them into one file.
 3. Run the compiler's website example test from effektive-lang: `deno test --allow-all tests/website_examples_slow_test.ts`. On 2026-11-04 it ran 21 tests in 12 to 18 seconds: one test for each of the 20 units, and the census test.
 
    The test stages a single-file unit alone, with only the files in its `companions` list (`tests/website_examples_slow_test.ts:71`). When an example file starts to import another file, add that file to `companions` in `fixtures/website-examples.json`. A census test requires one unit for each `.eff` file and each project directory in `public/effektive-examples/` (`tests/website_examples_slow_test.ts:114`). So a new contract file also needs its own unit. The fixture is in effektive-lang, so this change is a second commit in that repository.
@@ -67,15 +67,12 @@ Three faults came up in the draft 0.2 migration. Each one fails silently or with
 
 - `data-check-requires` resolves only against a panel `data-check-id`, not against a figure `data-check` name. The harness gives `unit "book-blocks" requires unknown id "book-contracts"` (`typecheck/check.ts:271`) and checks no unit. To fix it, add `data-check-id="book-contracts"` to the Effect-TS panel of the required figure.
 - Some units import `"./users.eff"`, for example `spec-main` and `book-modules`. They must compile alone, beside the example `users.eff`. If you prepend their required figures, the unit probably declares `User` twice. This was not tested.
-- In draft 0.2, the `users` unit of the book contained the service `Users` and a `provide(UsersLive, ...)` call. Draft 0.90 removed `provide`. The host interface file of the examples imported `Users` from `../users.eff`. When the whole unit was written as `users.eff`, the build gave `module/003: import cycle`. The fix moved the provider block to a second module, `app.eff`, that imports from `./users.eff`. Since draft 0.75, the host interface file imports `Users` from `../users-service.eff` (`public/effektive-examples/host/providers.effi:1`). The same cycle probably occurs when such a unit is written as `users-service.eff`. This was not tested.
+- In draft 0.2, the `users` unit of the book contained the service `Users` and a `provide(UsersLive, ...)` call. Draft 0.90 removed `provide`, and draft 0.91 removed the host interface file that imported `Users`. The host entry now supplies `UsersLive` in TypeScript. A unit that holds a service and its consumer still cannot be written as one file, because a module cannot import itself (`module/003`). Put the service in a contract module, such as `users-service.eff`.
 
 The removal of `with` clauses from the examples on 2026-11-04 (compiler 0.15.0) gave three more faults:
 
-- A module without service headers closes the requirement set of an exported function. When the `with` clause is removed and the export calls a service, the compiler gives `requirement-contract/001`. A local function infers its requirements and needs no header.
-- A module cannot import a service from itself (`module/003`). An example that declares its service in the same file must move the service to a contract module, such as `console-service.eff`, and add a header.
-- A name in a service header must not also be in an ordinary import of the same module (`declaration/001`). Remove the service name from the ordinary import.
-
-A provider declaration in a host interface file keeps its `with` clause, for example `with Runtime.database` in `public/effektive-examples/service-workflow/host.effi`. Host interface files cannot have service headers.
+- An exported function closes its requirement set. When the `with` clause is removed and the export calls a service, the compiler gives `requirement-contract/001`. A local function infers its requirements. This note dates from 2026-11-04, when a module with service headers inferred the clause of an export. Draft 0.90 retired those headers, so an export now always writes its clause.
+- A module cannot import a service from itself (`module/003`). An example that declares its service in the same file must move the service to a contract module, such as `console-service.eff`, and import it.
 
 The removal of consumer `fails` clauses on 2026-11-05 (compiler 0.15.1) used the emitted-output comparison. It changed six example files, 21 book panels, and 2 specification panels. The emitted TypeScript of all six files stayed byte-identical, so no Effect-TS tab changed. The edit rule was the regular expression `/\s+fails\s+[\w\s|]+?=>/g`, replaced with ` =>`. In HTML, the arrow is `=&gt;`. The character class stops at `}` and `(`, so the rule skips service method lines such as `find(id: UserId): Option<User> fails StoreUnavailable`. Those lines stay, because they are the service contract. The `spec-diagnostics` figure also keeps its written clause, because it shows `failure-contract/001`. The activation count on the book page fell from 223 to 190.
 
