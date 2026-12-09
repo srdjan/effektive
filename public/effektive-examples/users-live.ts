@@ -1,4 +1,4 @@
-// Host module for the provider UsersLive in host/providers.effi.
+// Host layer for the service Users in users-service.eff.
 // It keeps the users in memory. The store starts with one active and one inactive user.
 
 import { Effect, Layer, Option } from "effect";

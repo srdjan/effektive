@@ -2,24 +2,23 @@
 
 The workflow uses existing Effektive forms. Source validates input, checks
 business rules, obtains a catalog price and selects transient storage retries.
-The registered typed host adapter supplies one atomic save through native SqlClient.
+The typed host adapter supplies one atomic save through native SqlClient.
 
 Files in this directory:
 
 - [contracts.eff](contracts.eff): request, receipt, errors and service contracts.
-- [host.effi](host.effi): opaque database, runtime and provider declarations.
 - [workflow.eff](workflow.eff): validation, catalog access and storage retries.
-- [adapter.ts](adapter.ts): atomic SQL save and receipt validation.
+- [adapter.ts](adapter.ts): the Store layer, atomic SQL save and receipt validation.
 - [driver.ts](driver.ts): recording SQL connections and catalog driver.
 - [main.ts](main.ts): runnable entry point.
 - [checks.ts](checks.ts): fifteen compiled application checks.
-- [effektive.json](effektive.json): registered host configuration.
+- [effektive.json](effektive.json): project configuration.
 - [deno.json](deno.json): pinned Effect imports and strict checking options.
 
 Download these files together. Use the effektive-lang CLI to build this
 directory with --tsc. Build writes contracts.ts and workflow.ts
-beside the source files. It also writes host.effi.ts, the companion module of
-host.effi. The adapter and the drivers import the Runtime service from it. From the downloaded directory, run:
+beside the source files. The adapter imports Store and the errors from contracts.ts.
+The host entry main.ts supplies the layers. From the downloaded directory, run:
 
 ```sh
 deno run --config deno.json main.ts
