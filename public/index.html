@@ -248,7 +248,9 @@ values |&gt; map(transform)    means map(values, transform)</code></pre></figure
 <p>Replace <code>x |&gt; f(a)</code> with <code>f(x, a)</code>. If the rewrite changes evaluation order, bind <code>x</code> at that position before the call. Add an explicit refined type if inference widens the binding.</p>
 <p>If a stage resolves to a service method and passes the call checks, the compiler marks the stage name with <code>type-mismatch/015</code>. The message is "write a direct call for this service stage". This rule retires bare stages and stages with arguments. Invalid or unresolved stages keep their existing diagnostics.</p>
 <p>Replace <code>x |&gt; Service.method(a)</code> with <code>const value = x</code> at that source position, followed by <code>Service.method(value, a)</code>. Keep the binding in the same branch or job. An inline call can look up a missing host service before it evaluates <code>x</code>. That order can replace a defect from <code>x</code> with a missing-service defect.</p>
-<p>Supported builtin stages and identity constructors remain valid. Version 0 excludes placeholders, currying, inline lambda stages, and record-member stages.</p>
+<p>An identity constructor stage that passes the call checks gives <code>type-mismatch/015</code>. The message is "write a direct call for this constructor stage".</p>
+<p>Replace <code>x |&gt; Target</code> with <code>Target(x)</code>. To preserve the operand’s original type context, bind <code>x</code> at that position before the call. Add an explicit refinement type if inference widens the binding.</p>
+<p>Supported builtin stages remain valid. Version 0 excludes placeholders, currying, inline lambda stages, and record-member stages.</p>
 <figure data-ui class="code" data-tabs data-check="users"><figcaption>Collection workflow using chapter 4 declarations <a href="effektive-examples/active-names.eff">View complete Effektive source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">const activeNames = (users: User[]) =&gt;
   users
     |&gt; filter((user) =&gt; user.active)

@@ -679,7 +679,9 @@ const changed = (
 <p>The service rule retires bare stages and stages with arguments. Invalid or unresolved stages keep their existing diagnostics.</p>
 <p>Replace <code>x |&gt; Service.method(a)</code> with <code>const value = x</code> at that source position, followed by <code>Service.method(value, a)</code>. Keep the binding in the same branch or job.</p>
 <p>An inline call can look up a missing host service before it evaluates <code>x</code>. That order can replace a defect from <code>x</code> with a missing-service defect.</p>
-<p>Supported builtin stages and identity constructors remain valid.</p>
+<p>An identity constructor stage that passes the call checks gives <code>type-mismatch/015</code>. The message is "write a direct call for this constructor stage".</p>
+<p>Replace <code>x |&gt; Target</code> with <code>Target(x)</code>. To preserve the operand’s original type context, bind <code>x</code> at that position before the call. Add an explicit refinement type if inference widens the binding.</p>
+<p>Supported builtin stages remain valid.</p>
 <p>Version 0 excludes inline lambda stages, placeholders, spread arguments, and runtime record-member stages.</p>
 <p>The pipeline operator has lower precedence than arithmetic, comparisons, and boolean operators. Parentheses may override grouping.</p>
 <p>The prelude supplies map, filter, and fold. Their callbacks may be pure or effectful. map also supports Stream values and an optional concurrency record. The prelude also supplies the pure builtins div, trunc, floor, round, ceil, text, len, at, and sort. The section on Data and types states their rules.</p>
