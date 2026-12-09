@@ -435,7 +435,7 @@ const job = () =&gt; log(&quot;ready&quot;)</code></pre></div></figure>
 type Entry = { value: Count, alternative: Option&lt;Count&gt; }
 
 export const totals = (entries: Entry[]): Count[] =&gt;
-  entries |&gt; map((entry) =&gt; {
+  map(entries, (entry) =&gt; {
     const value = entry.value
     const alternative = entry.alternative
     const result = match alternative {
@@ -624,18 +624,16 @@ const idempotent: Flag = true</code></pre></div></figure>
 <p>An effectful function cannot satisfy a pure callback requirement. Lifting wraps execution; it does not invoke a callback during construction.</p>
 <p>A recursive function requires parameter and result annotations but no fails or with clause. Only module-level functions may be recursive: a function bound inside a block cannot refer to itself. Inference starts pure, with empty effect sets. It propagates intrinsic effects and effectful calls until the recursive group reaches a fixed point. A group that has not settled after 32 rounds gives execution-mode/004.</p>
 <p>defer(expr) takes an expression directly (without a <code>() ~&gt;</code> wrapper) and constructs an Effect value holding its result, failure set, and requirement set. Constructing the Effect value does not evaluate expr; its active channels are pure and empty. run(value) accepts an Effect value and executes its deferred computation anew on every call. Its active effects combine evaluation of value with the value’s deferred failures and requirements. run has effect execution mode even when those sets are empty.</p>
-<p>Expected failure stops the current normal path. Defects and cancellation use separate runtime outcomes and do not enter ordinary typed recovery. A Defect arm in catch can handle a defect.</p><nav class="section-nav" aria-label="Navigation for section 7"><a href="#services">Previous: Services and contracts</a><a href="#pipelines">Next: Pipelines and collections</a></nav></section><section class="section" id="pipelines" aria-labelledby="heading-pipelines"><h2 id="heading-pipelines">Pipelines and collections</h2><figure data-ui class="code" data-tabs data-check="spec-collections"><figcaption>Collection pipelines with filter, map, and fold</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
+<p>Expected failure stops the current normal path. Defects and cancellation use separate runtime outcomes and do not enter ordinary typed recovery. A Defect arm in catch can handle a defect.</p><nav class="section-nav" aria-label="Navigation for section 7"><a href="#services">Previous: Services and contracts</a><a href="#pipelines">Next: Pipelines and collections</a></nav></section><section class="section" id="pipelines" aria-labelledby="heading-pipelines"><h2 id="heading-pipelines">Pipelines and collections</h2><figure data-ui class="code" data-tabs data-check="spec-collections"><figcaption>Collection calls with filter, map, and fold</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
 type Amount = int
 
 type User = { name: string, active: boolean }
 
 export const activeNames = (users: User[]): Name[] =&gt;
-  users
-    |&gt; filter((user) =&gt; user.active)
-    |&gt; map((user) =&gt; user.name)
+  map(filter(users, (user) =&gt; user.active), (user) =&gt; user.name)
 
 export const total = (amounts: Amount[]): Amount =&gt;
-  amounts |&gt; fold(0, (sum, amount) =&gt; sum + amount)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+  fold(amounts, 0, (sum, amount) =&gt; sum + amount)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
 
 type Name = string
 type Amount = number
@@ -654,13 +652,13 @@ const activeNames = (
 const total = (amounts: ReadonlyArray&lt;Amount&gt;): Amount =&gt;
   amounts.reduce((sum, amount) =&gt; sum + amount, 0)</code></pre></div></figure>
 <p>A pipeline passes its left result as the first argument of the next stage. The stages associate from left to right.</p>
-<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>A direct builtin call and a builtin stage</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
+<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>Direct builtin calls</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
 
 const ordered = (values: Int[]): Int[] =&gt;
   sort(values)
 
 const changed = (values: Int[]): Int[] =&gt;
-  values |&gt; map((value) =&gt; value)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">type Int = number
+  map(values, (value) =&gt; value)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">type Int = number
 
 const ordered = (values: ReadonlyArray&lt;Int&gt;): ReadonlyArray&lt;Int&gt; =&gt;
   [...values].sort((left, right) =&gt; left - right)
@@ -669,7 +667,6 @@ const changed = (
   values: ReadonlyArray&lt;Int&gt;
 ): ReadonlyArray&lt;Int&gt; =&gt;
   values.map((value) =&gt; value)</code></pre></div></figure>
-<p>The first function calls <code>sort</code> directly. The second function passes <code>values</code> as the first argument of <code>map</code>.</p>
 <p>Each stage first evaluates the left value once. It then evaluates the resolved callee and explicit arguments, and finally invokes the stage.</p>
 <p>A temporary binding preserves this order during lowering. Direct textual substitution into an ordinary call could change the callee evaluation order.</p>
 <p>If an ordinary function stage passes the call checks, the compiler marks the stage name with <code>type-mismatch/015</code>. The message is "write a direct call for this function stage".</p>
@@ -681,9 +678,10 @@ const changed = (
 <p>An inline call can look up a missing host service before it evaluates <code>x</code>. That order can replace a defect from <code>x</code> with a missing-service defect.</p>
 <p>An identity constructor stage that passes the call checks gives <code>type-mismatch/015</code>. The message is "write a direct call for this constructor stage".</p>
 <p>Replace <code>x |&gt; Target</code> with <code>Target(x)</code>. To preserve the operand’s original type context, bind <code>x</code> at that position before the call. Add an explicit refinement type if inference widens the binding.</p>
-<p>Use direct calls for <code>Some</code>, <code>div</code>, <code>trunc</code>, <code>floor</code>, <code>round</code>, <code>ceil</code>, <code>text</code>, <code>len</code>, <code>at</code>, <code>sort</code>, and <code>retrySchedule</code>. If a stage for one of these builtins passes the call checks, the compiler marks the builtin name with <code>type-mismatch/015</code>. The message is <code>write a direct call for the builtin `&lt;name&gt;`</code>.</p>
-<p>The builtins <code>map</code>, <code>filter</code>, <code>fold</code>, <code>all</code>, <code>run</code>, <code>scoped</code>, <code>forkScoped</code>, and <code>fail</code> accept pipeline stages.</p>
+<p>Use direct calls for <code>Some</code>, <code>div</code>, <code>trunc</code>, <code>floor</code>, <code>round</code>, <code>ceil</code>, <code>text</code>, <code>len</code>, <code>at</code>, <code>sort</code>, <code>retrySchedule</code>, <code>map</code>, <code>filter</code>, and <code>fold</code>. If a stage for one of these builtins passes the call checks, the compiler marks the builtin name with <code>type-mismatch/015</code>. The message is <code>write a direct call for the builtin `&lt;name&gt;`</code>.</p>
+<p>Only <code>all</code>, <code>run</code>, <code>scoped</code>, <code>forkScoped</code>, and <code>fail</code> accept pipeline stages.</p>
 <p>Version 0 excludes inline lambda stages, placeholders, spread arguments, and runtime record-member stages.</p>
+<p>When an array traversal needs an effectful input binding, keep that binding where the pipeline ran. Keep a <code>fold</code> in its original result type context. Keep a Stream <code>map</code> call in the original Stream expression. Keep its callback inline.</p>
 <p>The pipeline operator has lower precedence than arithmetic, comparisons, and boolean operators. Parentheses may override grouping.</p>
 <p>The prelude supplies map, filter, and fold. Their callbacks may be pure or effectful. map also supports Stream values and an optional concurrency record. The prelude also supplies the pure builtins div, trunc, floor, round, ceil, text, len, at, and sort. The section on Data and types states their rules.</p>
 <p>map transforms each element. filter selects elements through a boolean predicate. Both visit elements once from left to right and preserve order.</p>
@@ -704,10 +702,10 @@ export service Names {
 import { Id, Name, Names } from &quot;./names-service.eff&quot;
 
 export const lookupAll = (ids: Id[]): Name[] with Names.lookup ~&gt;
-  ids |&gt; map((id) ~&gt; Names.lookup(id))
+  map(ids, (id) ~&gt; Names.lookup(id))
 
 export const joined = (ids: Id[]): Name with Names.lookup ~&gt;
-  ids |&gt; fold(&quot;&quot;, (text, id) ~&gt; text + Names.lookup(id))</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-collections-effectful"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
+  fold(ids, &quot;&quot;, (text, id) ~&gt; text + Names.lookup(id))</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-collections-effectful"><pre tabindex="0"><code class="language-typescript">import { Context, Effect, Schema } from &quot;effect&quot;
 
 type Id = string
 type Name = string
@@ -1469,7 +1467,7 @@ export const supervised = (): Effect.Effect&lt;Count&gt; =&gt;
 <p>The compiler rejects earlier IR versions with a version diagnostic. Current fixtures and the linked model match version 13.</p>
 <p>The independent validator must reject malformed type constructors, invalid concurrency scopes, unsound deferred channels, and Layer service overlaps before emission.</p>
 <p>Raw Scope values, broader Schema builders and issue construction, and direct package imports remain outside core 1.</p><nav class="section-nav" aria-label="Navigation for section 17"><a href="#diagnostics">Previous: Diagnostics and conformance</a><a href="#examples">Next: Examples and deferred work</a></nav></section>
-<section class="section" id="examples" aria-labelledby="heading-examples"><h2 id="heading-examples">Examples and deferred work</h2><div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><a href="effektive-examples/log.eff">effektive-examples/log.eff</a></td><td>A service declaration and one direct call.</td></tr><tr><td><a href="effektive-examples/collections.eff">effektive-examples/collections.eff</a></td><td>Pure data-first collection pipelines.</td></tr><tr><td><a href="effektive-examples/pay.eff">effektive-examples/pay.eff</a></td><td>A complete payment workflow with matching, retry, and immutable updates.</td></tr><tr><td><a href="effektive-examples/users-service.eff">effektive-examples/users-service.eff</a></td><td>The exported Users contract, its data types, and its errors.</td></tr><tr><td><a href="effektive-examples/users.eff">effektive-examples/users.eff</a></td><td>Lookup, update, recovery, and collection transformation in a reusable module.</td></tr><tr><td><a href="effektive-examples/main.eff">effektive-examples/main.eff</a></td><td>A separate application module that exports a job. The host entry supplies the user service.</td></tr><tr><td><a href="effektive-examples/axiomatic-hexagonal/README.md">effektive-examples/axiomatic-hexagonal/</a></td><td>Four-module Axiomatic Design + Hexagonal Architecture witness with architecture rules, scoped pool Layer, and design matrix.</td></tr><tr><td><a href="effektive-examples/core1.eff">effektive-examples/core1.eff</a></td><td>Scoped concurrency, scheduled stream batches, effectful optional Schema fields, guarded required-encoded fields, general union fallback, nullable field policies, default encoding strategies, missing-or-null defaults, encoded-value defaults, explicit construction factories, reusable constructor metadata, optional-adapter make inputs, guarded recursive constructor inputs, separate recursive wire types, constructor defaults on field descriptors, and explicit default propagation through adapter order.</td></tr></tbody></table></div>
+<section class="section" id="examples" aria-labelledby="heading-examples"><h2 id="heading-examples">Examples and deferred work</h2><div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><a href="effektive-examples/log.eff">effektive-examples/log.eff</a></td><td>A service declaration and one direct call.</td></tr><tr><td><a href="effektive-examples/collections.eff">effektive-examples/collections.eff</a></td><td>Pure data-first collection calls.</td></tr><tr><td><a href="effektive-examples/pay.eff">effektive-examples/pay.eff</a></td><td>A complete payment workflow with matching, retry, and immutable updates.</td></tr><tr><td><a href="effektive-examples/users-service.eff">effektive-examples/users-service.eff</a></td><td>The exported Users contract, its data types, and its errors.</td></tr><tr><td><a href="effektive-examples/users.eff">effektive-examples/users.eff</a></td><td>Lookup, update, recovery, and collection transformation in a reusable module.</td></tr><tr><td><a href="effektive-examples/main.eff">effektive-examples/main.eff</a></td><td>A separate application module that exports a job. The host entry supplies the user service.</td></tr><tr><td><a href="effektive-examples/axiomatic-hexagonal/README.md">effektive-examples/axiomatic-hexagonal/</a></td><td>Four-module Axiomatic Design + Hexagonal Architecture witness with architecture rules, scoped pool Layer, and design matrix.</td></tr><tr><td><a href="effektive-examples/core1.eff">effektive-examples/core1.eff</a></td><td>Scoped concurrency, scheduled stream batches, effectful optional Schema fields, guarded required-encoded fields, general union fallback, nullable field policies, default encoding strategies, missing-or-null defaults, encoded-value defaults, explicit construction factories, reusable constructor metadata, optional-adapter make inputs, guarded recursive constructor inputs, separate recursive wire types, constructor defaults on field descriptors, and explicit default propagation through adapter order.</td></tr></tbody></table></div>
 <p>The two figures below show users.eff and pay.eff in full. The payment figure also shows payment-services.eff, the contract that pay.eff imports. Each Effect-TS tab translates the complete example, including its exports.</p>
 <figure data-ui class="code" data-tabs data-check="spec-example-users" data-check-requires="spec-users"><figcaption>The complete Users workflow module <a href="effektive-examples/users.eff">View Users source</a> <a href="effektive-examples/users-service.eff">View contract source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">import {
   Name,
@@ -1500,10 +1498,10 @@ export const displayName = (id: UserId): Name with Users.find ~&gt;
     UserMissing(error) =&gt; &quot;Guest&quot;
   }
 
-export const activeNames = (): Name[] with Users.all ~&gt;
-  Users.all()
-    |&gt; filter((user) =&gt; user.active)
-    |&gt; map((user) =&gt; user.name)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-example-users"><pre tabindex="0"><code class="language-typescript">import { Effect, Option } from &quot;effect&quot;
+export const activeNames = (): Name[] with Users.all ~&gt; {
+  const users = Users.all()
+  map(filter(users, (user) =&gt; user.active), (user) =&gt; user.name)
+}</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-example-users"><pre tabindex="0"><code class="language-typescript">import { Effect, Option } from &quot;effect&quot;
 import { type Name, StoreUnavailable, type User, type UserId, UserMissing, Users } from &quot;./users-service.ts&quot;
 
 export const getUser = (id: UserId): Effect.Effect&lt;

@@ -100,10 +100,10 @@ const displayName = (id: UserId): Effect.Effect<
 )`,
     },
     activeNames: {
-      source: `export const activeNames = (): Name[] with Users.all ~>
-  Users.all()
-    |> filter(user => user.active)
-    |> map(user => user.name)`,
+      source: `export const activeNames = (): Name[] with Users.all ~> {
+  const users = Users.all()
+  map(filter(users, (user) => user.active), (user) => user.name)
+}`,
       success: "Name[]",
       failures: "StoreUnavailable",
       services: "Users",
