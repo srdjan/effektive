@@ -654,13 +654,28 @@ const activeNames = (
 const total = (amounts: ReadonlyArray&lt;Amount&gt;): Amount =&gt;
   amounts.reduce((sum, amount) =&gt; sum + amount, 0)</code></pre></div></figure>
 <p>A pipeline passes its left result as the first argument of the next stage. The stages associate from left to right.</p>
-<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>The pipe syntax with and without arguments</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">value |&gt; transform
-value |&gt; transform(a, b)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">transform(value)
-transform(value, a, b)</code></pre></div></figure>
-<p>The first form invokes transform(value). The second invokes transform(value, a, b). Neither form creates a partially applied function.</p>
+<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>Builtin stages with and without arguments</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
+
+const ordered = (values: Int[]): Int[] =&gt;
+  values |&gt; sort
+
+const changed = (values: Int[]): Int[] =&gt;
+  values |&gt; map((value) =&gt; value)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">type Int = number
+
+const ordered = (values: ReadonlyArray&lt;Int&gt;): ReadonlyArray&lt;Int&gt; =&gt;
+  [...values].sort((left, right) =&gt; left - right)
+
+const changed = (
+  values: ReadonlyArray&lt;Int&gt;
+): ReadonlyArray&lt;Int&gt; =&gt;
+  values.map((value) =&gt; value)</code></pre></div></figure>
+<p>The first function uses a builtin stage without arguments. The second function gives one explicit argument to a builtin stage.</p>
 <p>Each stage first evaluates the left value once. It then evaluates the resolved callee and explicit arguments, and finally invokes the stage.</p>
 <p>A temporary binding preserves this order during lowering. Direct textual substitution into an ordinary call could change the callee evaluation order.</p>
-<p>Stage names may resolve to local, imported, or builtin functions. Dotted stages must identify declared service methods.</p>
+<p>If an ordinary function stage passes the call checks, the compiler marks the stage name with <code>type-mismatch/015</code>. The message is "write a direct call for this function stage".</p>
+<p>The rule covers imported functions, module constants, local functions, and callback parameters. It also covers a shadowable builtin name when resolution selects an ordinary function.</p>
+<p>Replace <code>x |&gt; f(a)</code> with <code>f(x, a)</code>. If the rewrite changes evaluation order, bind <code>x</code> at that position before the call. Add an explicit refined type if inference widens the binding.</p>
+<p>Supported builtin stages and identity constructors remain valid. Dotted stages must identify declared service methods, which also remain valid.</p>
 <p>Version 0 excludes inline lambda stages, placeholders, spread arguments, and runtime record-member stages.</p>
 <p>The pipeline operator has lower precedence than arithmetic, comparisons, and boolean operators. Parentheses may override grouping.</p>
 <p>The prelude supplies map, filter, and fold. Their callbacks may be pure or effectful. map also supports Stream values and an optional concurrency record. The prelude also supplies the pure builtins div, trunc, floor, round, ceil, text, len, at, and sort. The section on Data and types states their rules.</p>
