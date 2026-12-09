@@ -292,7 +292,7 @@ const open = (closed: Flag): Flag =&gt; !closed
 const parity = (total: Cents): Cents =&gt; total % 2
 const whole = (total: Cents): Count =&gt; div(total, 100)
 const fee = (total: Cents): Cents =&gt; round(total * 3 / 100)
-const down = (ratio: Share): Count =&gt; ratio |&gt; floor</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-core-data"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+const down = (ratio: Share): Count =&gt; floor(ratio)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-core-data"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
 
 const Int = Schema.Finite.check(
   Schema.makeFilter(
@@ -337,14 +337,14 @@ const whole = (total: Cents): Count =&gt; $div(total, 100)
 const fee = (total: Cents): Cents =&gt; $int($round($int(total * 3) / 100))
 const down = (ratio: Share): Count =&gt; $int(Math.floor(ratio) + 0)</code></pre></div></figure>
 <p>text(x) takes an int, a number, or a boolean, or a type with identity over one of them. It gives a string in the JavaScript form, so text(1e21) is &quot;1e+21&quot;. String addition performs no implicit conversion, so &quot;n=&quot; + n is an error and &quot;n=&quot; + text(n) is valid. len(x) takes a string or an array and gives an int. It counts UTF-16 code units, so len(&quot;😀&quot;) is 2. A value len(x) gives no refinement fact. A Duration or Instant argument of text is an error.</p>
-<p>Each of the seven builtins accepts a pipeline left side, as in subtotal * 90 |&gt; div(100) and n |&gt; text. A bare name such as round in map(xs, round) is not a value, so the source writes map(xs, (x) =&gt; round(x)). A Duration or Instant argument of div, trunc, floor, round, or ceil is an error. A module constant, a parameter, or a local with one of these names shadows the builtin. A refinement predicate keeps its own len.</p>
+<p>These seven builtins require direct calls, such as <code>div(subtotal * 90, 100)</code> and <code>text(n)</code>. A bare name such as round in map(xs, round) is not a value, so the source writes map(xs, (x) =&gt; round(x)). A Duration or Instant argument of div, trunc, floor, round, or ceil is an error. A module constant, a parameter, or a local with one of these names shadows the builtin. A refinement predicate keeps its own len.</p>
 <figure data-ui class="code" data-tabs data-check="spec-text-len"><figcaption>Text and length builtins</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Label = string
 type Count = int
 type Flag = boolean
 
 const caption = (count: Count): Label =&gt; &quot;items: &quot; + text(count)
 const width = (name: Label): Count =&gt; len(name)
-const shown = (flag: Flag): Label =&gt; flag |&gt; text</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-text-len"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+const shown = (flag: Flag): Label =&gt; text(flag)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-text-len"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
 
 const Int = Schema.Finite.check(
   Schema.makeFilter(
@@ -363,14 +363,14 @@ const shown = (flag: Flag): Label =&gt; String(flag)</code></pre></div></figure>
 <p>The builtin at(xs, i) takes an array and an int index, and it gives an Option of the element. An index in range gives Some. An index of len(xs) or more, or a negative index, gives None. The call never throws, and a null element gives Some(null). A tuple argument is an error, and so is an index that is a string, a Duration, or an Instant. An exhaustive match reads an element with a default.</p>
 <p>A list literal accepts ...value at any position, and it can hold several spreads, as in [x, ...xs], [...xs, x], and [...xs, ...ys]. Each spread value must be an array. The element type of the literal is the common element type of all children. The literal emits one TypeScript array literal. A literal with a spread has no proven length, so it does not fit a refined array type. The source has no builtin named concat, because a spread joins arrays.</p>
 <p>The builtin sort(xs) gives a new array in ascending order, and the argument does not change. The element type must be orderable: int, number, a closed unit such as Duration, string, a union of string literals or of number literals, or a type with identity over one of these. A boolean, a nullable union, a record, and a union of two identities are errors. The builtin sort(xs, key) orders by a pure key function of the element, and a key with effects is an error. The sort is stable, so elements with equal keys keep their input order. A string orders by UTF-16 code unit, so sort(["b", "a", "B"]) is ["B", "a", "b"]. A NaN key sorts after every other number, and two NaN keys are equal.</p>
-<p>Both at and sort accept a pipeline left side, as in xs |&gt; at(0), xs |&gt; sort, and xs |&gt; sort((x) =&gt; x.k). A module constant, a parameter, or a local with one of these names shadows the builtin.</p>
+<p>The builtins <code>at</code> and <code>sort</code> require direct calls. A module constant, a parameter, or a local with one of these names shadows the builtin.</p>
 <figure data-ui class="code" data-tabs data-check="spec-lists"><figcaption>Element access, list spread, and sorting</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
 type Score = int
 type Scores = Score[]
 type Row = { name: Name, score: Score }
 type Rows = Row[]
 
-const lowest = (rows: Rows): Option&lt;Row&gt; =&gt; rows |&gt; sort((r) =&gt; r.score) |&gt; at(0)
+const lowest = (rows: Rows): Option&lt;Row&gt; =&gt; at(sort(rows, (r) =&gt; r.score), 0)
 const ranked = (scores: Scores, extra: Score): Scores =&gt; sort([...scores, extra])
 const joined = (left: Scores, right: Scores): Scores =&gt; [...left, ...right]
 const third = (scores: Scores): Score =&gt;
@@ -654,10 +654,10 @@ const activeNames = (
 const total = (amounts: ReadonlyArray&lt;Amount&gt;): Amount =&gt;
   amounts.reduce((sum, amount) =&gt; sum + amount, 0)</code></pre></div></figure>
 <p>A pipeline passes its left result as the first argument of the next stage. The stages associate from left to right.</p>
-<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>Builtin stages with and without arguments</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
+<figure data-ui class="code" data-tabs data-check="spec-pipe"><figcaption>A direct builtin call and a builtin stage</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Int = int
 
 const ordered = (values: Int[]): Int[] =&gt;
-  values |&gt; sort
+  sort(values)
 
 const changed = (values: Int[]): Int[] =&gt;
   values |&gt; map((value) =&gt; value)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">type Int = number
@@ -669,7 +669,7 @@ const changed = (
   values: ReadonlyArray&lt;Int&gt;
 ): ReadonlyArray&lt;Int&gt; =&gt;
   values.map((value) =&gt; value)</code></pre></div></figure>
-<p>The first function uses a builtin stage without arguments. The second function gives one explicit argument to a builtin stage.</p>
+<p>The first function calls <code>sort</code> directly. The second function passes <code>values</code> as the first argument of <code>map</code>.</p>
 <p>Each stage first evaluates the left value once. It then evaluates the resolved callee and explicit arguments, and finally invokes the stage.</p>
 <p>A temporary binding preserves this order during lowering. Direct textual substitution into an ordinary call could change the callee evaluation order.</p>
 <p>If an ordinary function stage passes the call checks, the compiler marks the stage name with <code>type-mismatch/015</code>. The message is "write a direct call for this function stage".</p>
@@ -681,7 +681,8 @@ const changed = (
 <p>An inline call can look up a missing host service before it evaluates <code>x</code>. That order can replace a defect from <code>x</code> with a missing-service defect.</p>
 <p>An identity constructor stage that passes the call checks gives <code>type-mismatch/015</code>. The message is "write a direct call for this constructor stage".</p>
 <p>Replace <code>x |&gt; Target</code> with <code>Target(x)</code>. To preserve the operand’s original type context, bind <code>x</code> at that position before the call. Add an explicit refinement type if inference widens the binding.</p>
-<p>Supported builtin stages remain valid.</p>
+<p>Use direct calls for <code>Some</code>, <code>div</code>, <code>trunc</code>, <code>floor</code>, <code>round</code>, <code>ceil</code>, <code>text</code>, <code>len</code>, <code>at</code>, <code>sort</code>, and <code>retrySchedule</code>. If a stage for one of these builtins passes the call checks, the compiler marks the builtin name with <code>type-mismatch/015</code>. The message is <code>write a direct call for the builtin `&lt;name&gt;`</code>.</p>
+<p>The builtins <code>map</code>, <code>filter</code>, <code>fold</code>, <code>all</code>, <code>run</code>, <code>scoped</code>, <code>forkScoped</code>, and <code>fail</code> accept pipeline stages.</p>
 <p>Version 0 excludes inline lambda stages, placeholders, spread arguments, and runtime record-member stages.</p>
 <p>The pipeline operator has lower precedence than arithmetic, comparisons, and boolean operators. Parentheses may override grouping.</p>
 <p>The prelude supplies map, filter, and fold. Their callbacks may be pure or effectful. map also supports Stream values and an optional concurrency record. The prelude also supplies the pure builtins div, trunc, floor, round, ceil, text, len, at, and sort. The section on Data and types states their rules.</p>
@@ -1292,7 +1293,7 @@ pipeStage    = QualifiedName [&quot;(&quot; arguments &quot;)&quot;]</code></pre
 <p>The core operators are +, -, *, /, %, ===, !==, &lt;, &lt;=, &gt;, &gt;=, &amp;&amp;, and ||, with the unary operators - and !. Their operands follow the primitive typing rules and the operator rules for types with identity in Data and types.</p>
 <p>Types use postfix [] for arrays and brackets for tuples. Option&lt;T&gt; and Effect&lt;A, E, R&gt; are builtin type applications. Duration is a builtin type name.</p>
 <p>Core 1 also reserves Duration, Instant, Ref&lt;A&gt;, RetrySchedule&lt;E&gt;, Schema&lt;D,E,RD,RE&gt;, and Layer&lt;Services,E,R&gt;. Their type arguments follow the same angle bracket and union rules. It also reserves <code>Scope</code> as a requirement capability name in <code>with</code> and type requirement clauses.</p>
-<p>Core 1 builtins are makeRef, getRef, setRef, updateRef, race, bufferStream, retrySchedule, layer, and mergeLayers. Earlier drafts added and refined Effect/Stream/Sink/Schema/Duration/Random/Log/Core-Data forms; Draft 0.82 removes <code>traverse</code>, <code>mapEffect</code>, and <code>withScope</code> in favor of unified <code>map</code> and auto-scoped <code>using</code>. Only <code>map</code>, <code>filter</code>, <code>fold</code>, <code>all</code>, <code>retrySchedule</code>, <code>run</code>, <code>scoped</code>, <code>forkScoped</code>, <code>div</code>, <code>trunc</code>, <code>floor</code>, <code>round</code>, <code>ceil</code>, <code>text</code>, <code>len</code>, <code>at</code>, and <code>sort</code> accept a pipeline stage; the other builtins require direct call syntax.</p>
+<p>Core 1 builtins are makeRef, getRef, setRef, updateRef, race, bufferStream, retrySchedule, layer, and mergeLayers. Earlier drafts added and refined Effect/Stream/Sink/Schema/Duration/Random/Log/Core-Data forms; Draft 0.82 removes <code>traverse</code>, <code>mapEffect</code>, and <code>withScope</code> in favor of unified <code>map</code> and auto-scoped <code>using</code>. The <a href="#pipelines">pipeline rules</a> list the builtins that accept stages.</p>
 <p>The word <code>sealed</code> is a declaration word only before <code>type</code> at the start of a declaration. The words <code>readonly</code> and <code>idempotent</code> are contextual service method modifiers only directly before a method name inside a <code>service</code> block.</p>
 <p>Match arms, catch handlers, and <code>using</code> acquisitions follow the <a href="#functions">arrow body rule</a>. An <code>if</code> body uses a block. An <code>else</code> uses a block or another <code>if</code>. A <code>try</code> body, a <code>using</code> use body, and each <code>finally</code> body use blocks.</p>
 <p>The checker rejects duplicate declarations, fields, methods, match arms, and handler tags where their scopes require uniqueness.</p>
