@@ -117,10 +117,11 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>The compiler infers an omitted fails clause from each function body. A written fails clause is a checked upper bound.</p>
 <p>An exported function lists each service method that it requires in its with clause. An exported function with no written with clause can require no services.</p>
 <p>A local function can omit its result annotation, parameter annotations, fails clause, and with clause. The body determines each omitted contract part.</p>
-<p>Explicit unknown and an omitted input annotation infer equally. An operator alone cannot select an input type.</p>
+<p>On a module-level arrow with no function type on its binding, omission and explicit <code>unknown</code> both select input inference. An operator alone cannot select an input type.</p>
+<p>A binding type can supply an omitted parameter type. A written <code>unknown</code> on a nested arrow keeps the raw type.</p>
 <p>An exported function still requires a result annotation. A new failure in its body reaches host TypeScript with no diagnostic. Editor inlay hints show the inferred failures.</p>
 <p>An inferred exported input validates unknown data inside the Effect.</p>
-<p>That entry check adds SchemaError to the inferred failure set. A written fails clause must list SchemaError. Interfaces without bodies keep omitted inputs as unknown.</p>
+<p>That entry check adds SchemaError to the inferred failure set. A written fails clause must list SchemaError. A declaration without a body uses <code>unknown</code> for an omitted parameter type.</p>
 <p>Execution mode is separate from failure and requirement sets. A using block or a call to sleep is effectful even when its failure and requirement sets are empty. Empty sets can therefore describe either execution mode.</p>
 <p>Creating an arrow function is pure. Calling that function runs its body each time. A function type shows its execution mode with its arrow: <code>=&gt;</code> for pure and <code>~&gt;</code> for effect.</p>
 <p>Nonempty failure or requirement sets imply effect execution. Empty sets do not imply purity. The transpiler must preserve the independently inferred execution mode.</p>
