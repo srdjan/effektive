@@ -112,7 +112,7 @@ export const load = (id: UserId): Effect.Effect&lt;
   Users
 &gt; =&gt; Users.use((users) =&gt; users.find(id))</code></pre></div></figure>
 <p>The result type remains Option&lt;User&gt;. A service call performs its operation when the running function reaches the call. The source type never becomes Effect&lt;Option&lt;User&gt;, E, R&gt;.</p>
-<p>A declared failure is an expected outcome. A required capability records a call to one service method, or the reserved capability <code>Scope</code> for scoped concurrency. A service name in a with clause expands to every method in that service.</p>
+<p>A declared failure is an expected outcome. A <code>with</code> clause lists required service methods, such as <code>Users.find</code>, and can include <code>Scope</code> for scoped concurrency.</p>
 <p>Calls propagate the declared contract of the callee. The declared sets can exceed the body sets, but they cannot omit a body effect.</p>
 <p>The compiler infers an omitted fails clause from each function body. A written fails clause is a checked upper bound.</p>
 <p>An exported function lists each service method that it requires in its with clause. An exported function with no written with clause can require no services.</p>
