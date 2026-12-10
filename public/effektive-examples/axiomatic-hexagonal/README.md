@@ -16,7 +16,7 @@ Files in this directory:
   checked `layer(QuoteRepoPort, { ... })` implementation, and vertical
   `wireQuoteRepo` composition.
 - [quote.eff](quote.eff): decoupled quote creation workflow (`map` concurrency,
-  thunkless `retry`, `forkScoped`, and contextual 1-arg `schemaDecode`).
+  `retry`, `forkScoped`, and `schemaDecode` with an explicit Schema).
 - [main.ts](main.ts): runnable Effect 4 host entry point exercising happy path
   retry + connection release, sibling interruption, schema rejection, and an
   in-memory double.
