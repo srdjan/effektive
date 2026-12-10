@@ -465,7 +465,10 @@ export const totals = (entries: ReadonlyArray&lt;Entry&gt;): ReadonlyArray&lt;Co
 <p>The resource name is visible only in use and finalization. Use-block locals are unavailable to finalization. Capture, data-only result, failure, and requirement rules remain unchanged. Each region is an implicit callback; nested resources cannot capture an outer resource. Ordinary calls named using remain valid.</p>
 <p>Creating an arrow evaluates no part of its body. Calling the arrow runs the body again. Captured immutable values retain ordinary lexical scope.</p>
 <p>Every exported function needs a result type. An omitted parameter type can come from its function binding annotation or from inference.</p>
-<p>On a module-level arrow with no function type on its binding, explicit <code>unknown</code> also allows input inference. A written <code>unknown</code> on a nested arrow keeps the raw type.</p>
+<p>On a module-level arrow, a written <code>unknown</code> can start body inference. If an export checks that input on entry and omission starts from the same type, omit the annotation.</p>
+<p>This rule also applies when the function binding supplies <code>unknown</code>. A binding can supply a concrete type when the arrow omits its annotation.</p>
+<p>A raw input can use <code>unknown</code>, for example when the body calls an explicit Schema decoder. A written <code>unknown</code> on a nested arrow keeps its raw type.</p>
+<p><code>type-mismatch/016</code> identifies the annotation to remove. <code>effektive check --fix</code> and the editor remove it when the edit preserves comments.</p>
 <p>A function body determines each inferred input contract without caller evidence. Required field paths form nested closed records.</p>
 <p>Known arguments, constructors, annotations, expected function types, and explicit results supply input requirements. An unconstrained input stays unknown.</p>
 <p>A written local annotation remains the binding type while its initializer supplies input requirements.</p>
