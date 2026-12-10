@@ -1324,8 +1324,7 @@ ifExpr       = &quot;if&quot; &quot;(&quot; expression &quot;)&quot; block [&quo
 <p>runStream still runs one sink, returns its output, discards leftovers of any type, and closes the producer continuation. Both Sink operations accept ordinary calls and may be shadowed by source bindings; neither is a pipeline stage. Custom source sink-building callbacks remain deferred. The version 2 IR adds an optional leftover field to Sink, absent for never, plus take-sink and transduce-stream nodes. Independent validation recomputes count constraints, constructor shape, replay compatibility, and active/deferred channels. Old default payloads and interface hashes remain unchanged. The backend emits typed Sink.take and Stream.transduce calls without unchecked casts.</p>
 <h3 id="references-concurrency">References and concurrent effects</h3>
 <p>Ref&lt;A&gt; is a shared mutable cell inside an Effect runtime. makeRef(value), getRef(ref), setRef(ref, value), and updateRef(ref, callback) are effectful. The update callback can be pure or effectful. An effectful callback adds its failures and requirements to the call. Updates of one Ref stay atomic. A failed callback leaves the value unchanged. The backend represents every Ref as a SynchronizedRef.</p>
-<p>race(left, right) accepts two Effect values or implicitly suspended expressions with compatible success types and runs directly in effect mode. It returns the first success, interrupts the loser, and waits for its finalizers. If both fail, the result has their union of typed failures.</p>
-<p>race(jobs) accepts one array of Effect values or non-Effect branch expressions with one success type and runs directly in effect mode, with the union of their failures and requirements. It returns the first success, interrupts the others, and fails only when every job fails. An empty array is a runtime defect.</p>
+<p>race(jobs) accepts one array with compatible job result types. In an array literal without spreads, the compiler suspends expressions that produce ordinary values. Other array arguments must contain Effect values. The call runs directly in effect mode. Its contract includes the failures and service requirements of the jobs and their initialization. It returns the first success, interrupts the other jobs, and waits for their cleanup. If every job fails with a typed failure, the result fails with their union. An empty array causes a RangeError defect.</p>
 <p>The child receives its service requirements when it starts. A child failure enters the parent contract when joined. The child is interrupted when use exits, even without a join.</p>
 <p>forkScoped(job) starts an Effect value or implicitly suspended expression in the current scope and gives no child handle. The job must have no typed failures. The call requires the reserved Scope capability and the job's service requirements; written <code>with</code> clauses, type requirement clauses (such as <code>Effect&lt;A, E, Scope&gt;</code>), and <code>effektive check --fix</code> name it as <code>Scope</code>. The child may outlive the spawning fiber; scope closure interrupts it and waits for finalizers. scoped(job) runs an Effect value or implicitly suspended expression in a fresh local scope, removes its Scope requirement, and closes the scope after success, failure, defect, or interruption. Its result and remaining channels come from the job. A source binding named scoped or forkScoped shadows the prelude operation.</p>
 <figure data-ui class="code" data-tabs data-check="spec-core1-concurrency"><figcaption>Source references and a race</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Count = int
@@ -1337,7 +1336,7 @@ const count = (): Count ~&gt; {
 }
 
 const choose = (): Count ~&gt;
-  race(1, 2)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-core1-concurrency"><pre tabindex="0"><code class="language-typescript">import { Effect, SynchronizedRef } from &quot;effect&quot;
+  race([1, 2])</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="spec-core1-concurrency"><pre tabindex="0"><code class="language-typescript">import { Effect, SynchronizedRef } from &quot;effect&quot;
 
 type Count = number
 
@@ -1349,7 +1348,7 @@ const count = (): Effect.Effect&lt;Count&gt; =&gt;
   })
 
 const choose = (): Effect.Effect&lt;Count&gt; =&gt;
-  Effect.race(Effect.succeed(1), Effect.succeed(2))</code></pre></div></figure>
+  Effect.raceAll([Effect.succeed(1), Effect.succeed(2)])</code></pre></div></figure>
 <figure data-ui class="code" data-tabs data-check="spec-core1-effectful-ref"><figcaption>An effectful update and a race over an array</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Count = int
 
 error Missing = { reason: string }
