@@ -675,7 +675,7 @@ const min = (left: Cents, right: Cents) =&gt;
 const price = (rule: Rule, base: Cents): Cents =&gt;
   match rule {
     Fixed(f) =&gt; f.amount,
-    Times(t) =&gt; base * Cents(t.factor),
+    Times(t) =&gt; Cents(base * Cents(t.factor)),
     Capped(c) =&gt; min(price(c.rule, base), c.cap),
     Sum(s) =&gt; fold(s.parts, 0, (acc, part) =&gt; acc + price(part, base))
   }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-nominal-rules"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
@@ -920,27 +920,26 @@ const checkedName = Schema.String.pipe(Schema.decodeTo(
 ))
 const FallbackName = Schema.Union([checkedName, Schema.String])</code></pre></div></figure>
 <p>The scalar Schema accepts a string or safe integer. The name union first tries the service-backed transformation. A Schema issue lets the plain string branch succeed; a successful first transformation wins. Decoding still requires the Validation service. Defects and interruption propagate.</p>
-<figure data-ui class="code" data-tabs data-check="book-core1-nullable"><figcaption>Choose whether a nullable optional field preserves null <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
-type Nil = null
-type Nullable = Name | Nil
-type NullableRecord = { name?: Nullable }
+<figure data-ui class="code" data-tabs data-check="book-core1-nullable"><figcaption>Decode a wire null into Option or omit it <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
+type NullableName = Option&lt;Name&gt;
+type OptionalOptionName = { name?: NullableName }
+type NullableRecord = { name?: unknown }
 type OptionalName = { name?: Name }
 const name: Schema&lt;Name&gt; = schema()
-const nil: Schema&lt;Nil&gt; = schema()
-const nullable: Schema&lt;Nullable&gt; = schemaUnion([name, nil])
-export const preserveNull: Schema&lt;NullableRecord&gt; =
+const nullable: Schema&lt;NullableName, unknown&gt; = schemaNullable(name)
+export const preserveNull: Schema&lt;OptionalOptionName, NullableRecord&gt; =
   schemaStruct({ name: schemaOptionalKey(nullable) })
 export const omitNull: Schema&lt;OptionalName, NullableRecord&gt; =
   schemaStruct({ name: schemaNullToMissingKey(name) })
-export const missingName = (): NullableRecord =&gt; ({})
-export const clearedName = (): NullableRecord =&gt; { name: null }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-nullable"><pre tabindex="0"><code class="language-typescript">import { Option, Schema, SchemaGetter } from &quot;effect&quot;
+export const missingName = (): OptionalOptionName =&gt; ({})
+export const clearedName = (): OptionalOptionName =&gt; { name: None }</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-nullable"><pre tabindex="0"><code class="language-typescript">import { Option, Schema, SchemaGetter } from &quot;effect&quot;
 
-const Nullable = Schema.Union([Schema.String, Schema.Null])
+const Nullable = Schema.OptionFromNullOr(Schema.String)
 const PreserveNull = Schema.Struct({
   name: Schema.optionalKey(Nullable)
 })
 const OmitNull = Schema.Struct({
-  name: Schema.optionalKey(Nullable).pipe(Schema.decodeTo(
+  name: Schema.optionalKey(Schema.NullOr(Schema.String)).pipe(Schema.decodeTo(
     Schema.optionalKey(Schema.String),
     {
       decode: SchemaGetter.transformOptional(
@@ -951,8 +950,8 @@ const OmitNull = Schema.Struct({
   ))
 })
 const missingName = (): typeof PreserveNull.Type =&gt; ({})
-const clearedName = (): typeof PreserveNull.Type =&gt; ({ name: null })</code></pre></div></figure>
-<p>With preserveNull, an absent key stays absent and a present null stays present. With omitNull, null decodes to an absent key. Encoding an absent key omits it in both cases. Explicit undefined fails either Schema.</p>
+const clearedName = (): typeof PreserveNull.Type =&gt; ({ name: Option.none() })</code></pre></div></figure>
+<p>With preserveNull, an absent key stays absent and a wire null decodes to None (keeping null out of domain code). With omitNull, a wire null decodes to an absent key. Encoding an absent key omits it in both cases. Explicit undefined fails either Schema.</p>
 <figure data-ui class="code" data-tabs data-check="book-core1-default-encoding"><figcaption>Choose whether a defaulted field is written on encode <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
 type RequiredName = { name: Name }
 type OptionalName = { name?: Name }
@@ -979,16 +978,15 @@ const PassedDefault = Schema.Struct({
 })</code></pre></div></figure>
 <p>Both Schemas decode an absent name to Anonymous. OmittedDefault encodes any valid name as an absent key, including names other than Anonymous. PassedDefault writes the name. Omitting the third argument also selects passthrough. Omission skips the wrapped encoder while retaining its static service requirements.</p>
 <figure data-ui class="code" data-tabs data-check="book-core1-null-default"><figcaption>Default an absent or null field to a required value <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Name = string
-type Nil = null
 type RequiredName = { name: Name }
-type NullableRecord = { name?: Name | Nil }
+type NullableRecord = { name?: unknown }
 const name: Schema&lt;Name&gt; = schema()
 
 export const defaultedNull: Schema&lt;RequiredName, NullableRecord&gt; = schemaStruct({
   name: schemaDefaultKey(name, (): Name =&gt; &quot;Anonymous&quot;, { on: &quot;null&quot; })
 })
 export const readMissingName = (): RequiredName ~&gt; schemaDecode(defaultedNull, {})
-export const readClearedName = (): RequiredName ~&gt; schemaDecode(defaultedNull, { name: null })</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-null-default"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
+export const readClearedName = (raw: unknown): RequiredName ~&gt; schemaDecode(defaultedNull, raw)</code></pre></div><div class="code-panel" data-tab="Effect-TS" data-check-id="book-core1-null-default"><pre tabindex="0"><code class="language-typescript">import { Effect, Option, Schema, SchemaGetter } from &quot;effect&quot;
 
 const DefaultedNull = Schema.Struct({
   name: Schema.optionalKey(Schema.NullOr(Schema.String)).pipe(
@@ -1004,8 +1002,8 @@ const DefaultedNull = Schema.Struct({
   )
 })
 const readMissingName = () =&gt; Schema.decodeUnknownEffect(DefaultedNull)({})
-const readClearedName = () =&gt; Schema.decodeUnknownEffect(DefaultedNull)({ name: null })</code></pre></div></figure>
-<p>Both readers produce { name: &quot;Anonymous&quot; }. A present string skips the default, while explicit undefined fails. Encoding writes the name; the same omit option can leave it absent. Defaults may use decode services and run for each missing-or-null decode. The wrapped Schema must exclude null in both directions.</p>
+const readClearedName = (raw: unknown) =&gt; Schema.decodeUnknownEffect(DefaultedNull)(raw)</code></pre></div></figure>
+<p>Passing {} or raw wire JSON { name: null } produces { name: &quot;Anonymous&quot; }. A present string skips the default, while explicit undefined fails. Encoding writes the name; the same omit option can leave it absent. Defaults may use decode services and run for each missing-or-null decode.</p>
 <figure data-ui class="code" data-tabs data-check="book-core1-encoded-default"><figcaption>Decode a default from its wire representation <a href="effektive-examples/core1.eff">View Core 1 source</a></figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type Text = string
 type Int = int
 type RequiredScore = { score: Int }
@@ -1104,7 +1102,7 @@ type SettingsRecord = { settings: DefaultRecord }
 type SettingsWire = { settings?: DefaultRecord }
 type SettingsInput = { settings: DefaultInput }
 type OptionalSettingsInput = { settings?: DefaultInput }
-type NullableSettingsWire = { settings?: DefaultRecord | null }
+type NullableSettingsWire = { settings?: unknown }
 const integer: Schema&lt;Int&gt; = schema()
 const constructorDefaults: Schema&lt;DefaultRecord, DefaultRecord, never, never, DefaultInput&gt; =
   schemaStruct({ score: schemaConstructorDefault(integer, (): Int =&gt; 4) })

@@ -68,17 +68,16 @@ const checkedName: Schema<Name, Name, Validation.accept> =
 export const fallbackName: Schema<Name, Name, Validation.accept> =
   schemaUnion([checkedName, name])
 
-type Nil = null
-type Nullable = Name | Nil
-type NullableRecord = { name?: Nullable }
-const nil: Schema<Nil> = schema()
-const nullable: Schema<Nullable> = schemaUnion([name, nil])
-export const preserveNull: Schema<NullableRecord> =
+type NullableName = Option<Name>
+type OptionalOptionName = { name?: NullableName }
+type NullableRecord = { name?: unknown }
+const nullable: Schema<NullableName, unknown> = schemaNullable(name)
+export const preserveNull: Schema<OptionalOptionName, NullableRecord> =
   schemaStruct({ name: schemaOptionalKey(nullable) })
 export const omitNull: Schema<OptionalName, NullableRecord> =
   schemaStruct({ name: schemaNullToMissingKey(name) })
-export const missingName = (): NullableRecord => ({})
-export const clearedName = (): NullableRecord => { name: null }
+export const missingName = (): OptionalOptionName => ({})
+export const clearedName = (): OptionalOptionName => { name: None }
 
 export const omittedDefault: Schema<RequiredName, OptionalName> = schemaStruct({
   name: schemaDefaultKey(name, (): Name => "Anonymous", { encodingStrategy: "omit" })
@@ -91,7 +90,7 @@ export const defaultedNull: Schema<RequiredName, NullableRecord> = schemaStruct(
   name: schemaDefaultKey(name, (): Name => "Anonymous", { on: "null" })
 })
 export const readMissingName = (): RequiredName ~> schemaDecode(defaultedNull, {})
-export const readClearedName = (): RequiredName ~> schemaDecode(defaultedNull, { name: null })
+export const readClearedName = (raw: unknown): RequiredName ~> schemaDecode(defaultedNull, raw)
 
 type RequiredScore = { score: Int }
 type WireRecord = { score?: Text }
@@ -133,7 +132,7 @@ type SettingsRecord = { settings: DefaultRecord }
 type SettingsWire = { settings?: DefaultRecord }
 type SettingsInput = { settings: DefaultInput }
 type OptionalSettingsInput = { settings?: DefaultInput }
-type NullableSettingsWire = { settings?: DefaultRecord | null }
+type NullableSettingsWire = { settings?: unknown }
 
 export const wireDefaultSettings: Schema<SettingsRecord, SettingsWire, never, never, SettingsInput> =
   schemaStruct({ settings: schemaDefaultKey(constructorDefaults,
