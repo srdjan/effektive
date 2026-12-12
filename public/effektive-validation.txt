@@ -2636,3 +2636,14 @@ The site passes 12 serving and asset-stamp tests and 78 strict Effect 4.1.2 Type
 The compiler repository tests check all 99 website example projects and code panels (build --tsc with zero unexpected diagnostics) and verify typed-ir.ts generation.
 The Effect-TS panels are hand-written illustrations checked for strict types only. No runtime equivalence check between manual panels and compiler output is claimed here.
 
+
+Draft 0.95 (IR version 17), December 12, 2026
+
+Draft 0.95 moves the IR to version 17 and implements the Six First Principles type-driven soundness extensions across three waves: stacked nominal refinements, static uninhabited-predicate rejection (declaration/023), opt-in forbidRedundantGuards (refinement/001), generalized monotone scalar arithmetic bounds, multi-spread list length lower bounds, synchronous boundary parse(v) and parse<T>(v): Option<T>, filterMap, proof-carrying non-empty first/last/reduce1, accumulating validation errors ({ errors: "all" }), custom trailing where violation messages, boundary architecture rules (forbidUnknownInput, forbidSchemaDecode, checkedExports), opt-in nominalBrands phantom TypeScript branding, finite number decoding (Schema.Finite), exact IEEE-754 binary64 real-difference predicates with real-negative-cycle certificates, compile-time NonZeroNumber proofs on floating-point division (/), SafeInt overflow-wrapper elision on bounded round/floor/ceil/trunc, and tag/boolean-coupled equals-literal predicates with literal-conflict certificates and closed-domain narrowing.
+
+Both public/index.html and public/effektive-spec.html name draft 0.95 and IR version 17.
+The published typed-ir.ts model and log.ir.json fixture match IR version 17.
+The site passes 12 serving and asset-stamp tests and 82 strict Effect 4.1.2 TypeScript check units (including spec-parse-refinements, spec-floats-tags, book-parse-boundary, and book-floats-tags), with 0 missing Effect-TS tabs.
+The compiler repository tests pass 103 website example and panel checks (build --tsc with zero unexpected diagnostics) and 3 IR site checks verifying typed-ir.ts and log.ir.json.
+The Effect-TS panels are hand-written illustrations checked for strict types only. No runtime equivalence check or browser rendering check is claimed here.
+

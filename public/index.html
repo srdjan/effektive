@@ -559,11 +559,147 @@ export const readAmount = (input: unknown): Effect.Effect&lt;
   )(input)
   return amount(checked.amount)
 })</code></pre></div></figure>
-<p>The body infers the closed input record { amount: Positive }. The exported entry checks missing fields, extra fields, and the Positive predicate.</p>
+<p>The body infers the closed input record { amount: Positive }. The exported entry checks missing fields, extra fields, and the Positive predicate, reporting all validation issues at once.</p>
 <p>The check runs inside the Effect before the body. It performs no coercion or defaulting and can fail with SchemaError.</p>
-<p>Predicates support integer comparisons, +, -, &amp;&amp;, ||, required fields, and string or array length. String length uses UTF-16 code units.</p>
-<p>Floating-point guards supply no integer proof facts. Unknown inputs of a record predicate receive runtime checks at checked entries.</p>
-<p>Floating-point predicates, arbitrary calls, generics, and abstract predicates remain outside this release.</p>
+<p>Predicates support stacked nominal bases, optional violation messages, integer comparisons (+, -), direct finite floating-point comparisons, tag and boolean equality, bare boolean paths, &amp;&amp;, ||, required fields, and string or array length (UTF-16 code units). Uninhabited predicates are rejected at declaration time (<code>declaration/023</code>).</p>
+<p>Floating-point guards supply no integer proof facts, and floating-point arithmetic inside <code>where</code>, arbitrary calls, generics, and abstract predicates remain outside this release.</p>
+<p>Use <code>parse(value)</code> to validate typed values into <code>Option&lt;Target&gt;</code> at domain boundaries, <code>filterMap</code> to keep valid parsed elements, and proof-carrying <code>first</code>, <code>last</code>, and <code>reduce1</code> on non-empty arrays.</p>
+<figure data-ui class="code" data-tabs data-check="book-parse-boundary"><figcaption>Parse at the boundary with stacked refinements, filterMap, and total first</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export type Int = int
+export type Cents = int where (c) =&gt; c &gt;= 0 &quot;cents must be non-negative&quot;
+export sealed type PositiveCents = Cents where (c) =&gt; c &gt; 0 &quot;amount must be positive&quot;
+export type NonEmptyCents = PositiveCents[] where (xs) =&gt; len(xs) &gt; 0
+
+export const validAmounts = (raw: Int[]): PositiveCents[] =&gt;
+  filterMap(raw, (n) =&gt; parse(n))
+
+export const leadAmount = (xs: NonEmptyCents): PositiveCents =&gt; first(xs)</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Option, Schema } from &quot;effect&quot;
+
+const $Int = Schema.Finite.check(
+  Schema.makeFilter(
+    (value) =&gt; Number.isSafeInteger(value) || &quot;expected a safe integer&quot;
+  )
+)
+
+const $parse = &lt;A&gt;(schema: Schema.Schema&lt;A&gt;) =&gt; {
+  const is = Schema.is(schema)
+  return (value: unknown): Option.Option&lt;A&gt; =&gt;
+    is(value) ? Option.some(value) : Option.none()
+}
+
+export const Int = $Int
+export type Int = typeof Int.Type
+
+export const Cents = $Int.check(
+  Schema.makeFilter(
+    (value) =&gt; 0n - BigInt(value) &lt;= 0n || &quot;cents must be non-negative&quot;
+  )
+)
+export type Cents = typeof Cents.Type
+
+export const PositiveCents = Cents.check(
+  Schema.makeFilter(
+    (value) =&gt; 0n - BigInt(value) &lt;= -1n || &quot;amount must be positive&quot;
+  )
+)
+export type PositiveCents = typeof PositiveCents.Type
+
+export const NonEmptyCents = Schema.Array(PositiveCents).check(
+  Schema.makeFilter(
+    (value) =&gt; 0n - BigInt(value.length) &lt;= -1n || &quot;expected NonEmptyCents&quot;
+  )
+)
+export type NonEmptyCents = typeof NonEmptyCents.Type
+
+const $parsePositiveCents = $parse(PositiveCents)
+
+export const validAmounts = (
+  raw: ReadonlyArray&lt;Int&gt;
+): ReadonlyArray&lt;PositiveCents&gt; =&gt; {
+  const out: PositiveCents[] = []
+  for (const n of raw) {
+    const parsed = $parsePositiveCents(n)
+    if (Option.isSome(parsed)) out.push(parsed.value)
+  }
+  return out
+}
+
+export const leadAmount = (xs: NonEmptyCents): PositiveCents =&gt; xs[0]!</code></pre></div></figure>
+<p>Every <code>number</code> decodes with <code>Schema.Finite</code>, float division requires a compile-time non-zero proof, bounded rounding elides <code>$int</code> overflow wrappers, and tag-coupled <code>where</code> predicates narrow automatically inside <code>if</code> and <code>match</code>.</p>
+<figure data-ui class="code" data-tabs data-check="book-floats-tags"><figcaption>Finite float bounds, non-zero division, bounded rounding, and tag-coupled invariants</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">export type Int = int
+export type Rate = number
+export type NonZeroRate = Rate where (x) =&gt; x !== 0 &quot;rate must be non-zero&quot;
+export type UnitInterval = Rate where (p) =&gt; p &gt;= 0 &amp;&amp; p &lt;= 1
+export type Percent = int where (n) =&gt; n &gt;= 1 &amp;&amp; n &lt;= 100
+export type Discount = {
+  kind: &quot;percent&quot; | &quot;fixed&quot;,
+  amount: int
+} where (d) =&gt;
+  d.amount &gt; 0 &amp;&amp; (d.kind !== &quot;percent&quot; || d.amount &lt;= 100) &quot;percent discounts must be 1..100&quot;
+
+export const reciprocal = (x: NonZeroRate): Rate =&gt; Rate(1 / x)
+export const basisPoints = (p: UnitInterval): Int =&gt; round(Rate(p) * 10000)
+export const discountPercent = (d: Discount): Percent =&gt;
+  if (d.kind === &quot;percent&quot;) { Percent(d.amount) } else { Percent(1) }</code></pre></div><div class="code-panel" data-tab="Effect-TS"><pre tabindex="0"><code class="language-typescript">import { Schema } from &quot;effect&quot;
+
+const $Int = Schema.Finite.check(
+  Schema.makeFilter(
+    (value) =&gt; Number.isSafeInteger(value) || &quot;expected a safe integer&quot;
+  )
+)
+
+const $round = (value: number): number =&gt;
+  (value &lt; 0 ? -Math.floor(0.5 - value) : Math.floor(value + 0.5)) + 0
+
+export const Int = $Int
+export type Int = typeof Int.Type
+
+export const Rate = Schema.Finite
+export type Rate = typeof Rate.Type
+
+export const NonZeroRate = Rate.check(
+  Schema.makeFilter(
+    (value) =&gt;
+      (Number.isFinite(value) &amp;&amp; (value &lt; 0 || value &gt; 0)) ||
+      &quot;rate must be non-zero&quot;
+  )
+)
+export type NonZeroRate = typeof NonZeroRate.Type
+
+export const UnitInterval = Rate.check(
+  Schema.makeFilter(
+    (value) =&gt;
+      (Number.isFinite(value) &amp;&amp; value &gt;= 0 &amp;&amp; value &lt;= 1) ||
+      &quot;expected UnitInterval&quot;
+  )
+)
+export type UnitInterval = typeof UnitInterval.Type
+
+export const Percent = $Int.check(
+  Schema.makeFilter(
+    (value) =&gt;
+      (0n - BigInt(value) &lt;= -1n &amp;&amp; BigInt(value) &lt;= 100n) ||
+      &quot;expected Percent&quot;
+  )
+)
+export type Percent = typeof Percent.Type
+
+export const Discount = Schema.Struct({
+  kind: Schema.Literals([&quot;percent&quot;, &quot;fixed&quot;]),
+  amount: $Int
+}).check(
+  Schema.makeFilter(
+    (value) =&gt;
+      (0n - BigInt(value.amount) &lt;= -1n &amp;&amp;
+        (value.kind !== &quot;percent&quot; || BigInt(value.amount) &lt;= 100n)) ||
+      &quot;percent discounts must be 1..100&quot;
+  )
+)
+export type Discount = typeof Discount.Type
+
+export const reciprocal = (x: NonZeroRate): Rate =&gt; 1 / x
+export const basisPoints = (p: UnitInterval): Int =&gt; $round(p * 10000)
+export const discountPercent = (d: Discount): Percent =&gt;
+  d.kind === &quot;percent&quot; ? d.amount : 1</code></pre></div></figure>
 <figure data-ui class="code" data-tabs data-check="book-nominal-states"><figcaption>Order states as tagged records</figcaption><div class="code-panel" data-tab="Effektive"><pre tabindex="0"><code class="language-effektive">type OrderId = string
 type Cents = int
 type Text = string
@@ -1450,15 +1586,15 @@ export const load = (id: UserId): Effect.Effect&lt;
 <p>An exported function states its service use in its with clause. A body that needs a service method that the clause omits gives requirement-contract/001.</p>
 <p>Local and private functions infer their with clauses.</p>
 <p>Version 0 permits named imports from relative .eff files. It excludes default imports, namespaces, renaming, re-exports, and package resolution.</p>
-<p>Module constants require pure initializers. Imports cannot run application service operations. A host starts execution through an entry function after it supplies required layers with <code>Effect.provide</code>. Optional <code>architecture</code> rules in <code>effektive.json</code> enforce layer purity (<code>pure</code>), allowed/forbidden services (<code>allowServices</code>, <code>forbidServices</code>), scope containment (<code>forbidScope</code>), ambient clock/randomness/declassification bans (<code>forbidClock</code>, <code>forbidRandom</code>, <code>forbidDeclassify</code>), and explicit export contracts (<code>writtenContracts</code>) statically (<code>requirement-contract/004</code>); <code>effektive check --matrix</code> checks structural coupling, <code>effektive check --audit-host</code> audits hand-written host TypeScript for FFI escapes, <code>effektive interface</code> / <code>diff</code> classify breaking contract changes, and <code>effektive test</code> runs zero-boilerplate deterministic <code>TestClock</code> / <code>Random</code> / <code>Arbitrary</code> replay suites over all exported functions.</p>
+<p>Module constants require pure initializers. Imports cannot run application service operations. A host starts execution through an entry function after it supplies required layers with <code>Effect.provide</code>. Optional <code>architecture</code> rules in <code>effektive.json</code> enforce layer purity (<code>pure</code>), allowed/forbidden services (<code>allowServices</code>, <code>forbidServices</code>), scope containment (<code>forbidScope</code>), ambient clock/randomness/declassification bans (<code>forbidClock</code>, <code>forbidRandom</code>, <code>forbidDeclassify</code>), boundary discipline (<code>forbidUnknownInput</code>, <code>forbidSchemaDecode</code>, <code>checkedExports</code>), anti-shotgun guard checks (<code>forbidRedundantGuards</code>, <code>refinement/001</code>), and explicit export contracts (<code>writtenContracts</code>) statically (<code>requirement-contract/004</code>); top-level <code>&quot;nominalBrands&quot;: true</code> emits phantom TypeScript brands on unsealed nominal types; <code>effektive check --matrix</code> checks structural coupling, <code>effektive check --audit-host</code> audits hand-written host TypeScript for FFI escapes, <code>effektive interface</code> / <code>diff</code> classify breaking contract changes, and <code>effektive test</code> runs zero-boilerplate deterministic <code>TestClock</code> / <code>Random</code> / <code>Arbitrary</code> replay suites over all exported functions.</p>
 <figure data-ui class="code neutral"><figcaption>Verify architecture, host boundaries, contracts, and deterministic replay</figcaption><pre tabindex="0"><code class="language-shell">deno task effektive check . --matrix --audit-host
 deno task effektive interface . &gt; base.json
 deno task effektive diff base.json . --fail-on-major
 deno task effektive test . --seed 42 --samples 12</code></pre></figure>
 <p>The transpiler parses source, resolves identities, infers inputs and effects, checks contracts, specializes builtins, and emits typed IR.</p>
-<p>IR version 16 records predicates, checked input contracts, entry validation, replayability modifiers, proof certificates, static <code>secret</code>/<code>declassify</code> non-interference, and verified <code>lifecycle</code> transition graphs. Its Effect-TS backend emits TypeScript from checked IR.</p>
+<p>IR version 17 records predicates (integer difference, finite float <code>real-difference</code>, and tag/boolean <code>equals-literal</code>), synchronous <code>parse</code>, checked input contracts, entry validation, replayability modifiers, proof certificates, static <code>secret</code>/<code>declassify</code> non-interference, and verified <code>lifecycle</code> transition graphs. Its Effect-TS backend emits TypeScript from checked IR.</p>
 <p>Resolution assigns stable identities to types, errors, services, capabilities, values, and locals. Equal names in different modules do not identify the same declaration.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Source form</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>A fails E with R</td><td>A function succeeds with A, can fail with E, and requires R. The compiler infers an omitted fails E from the body.</td></tr><tr><td>(x: A): B ~&gt; body</td><td>A function that runs effects. A pure function uses <code>=&gt;</code>. The compiler checks the arrow against the body.</td></tr><tr><td>fail(ErrorName({ fields }))</td><td>End the normal path with one declared error value.</td></tr><tr><td>match value { Some(x) =&gt; ..., None =&gt; ... }</td><td>Inspect an option with complete coverage.</td></tr><tr><td>try { expression } catch { ErrorName(e) =&gt; ... }</td><td>Handle matching typed failures from one protected expression.</td></tr><tr><td>f(value, a)</td><td>Call f with value and a.</td></tr><tr><td>retry(op(), { times: 2 })</td><td>Run one attempt and permit two additional attempts for readonly or idempotent operations.</td></tr><tr><td>{ ...record, field: value }</td><td>Create a record with one immutable update.</td></tr><tr><td>type Name = T</td><td>Declare a type. It has identity by name unless T is a non-literal union or a bare name.</td></tr><tr><td>[export] [sealed] tagged type Name = { fields }</td><td>Declare a record with a runtime tag. Optional modifiers use the shown order.</td></tr><tr><td>[export] [sealed] secret type Name = T</td><td>Declare an opaque data-only secret type backed by Effect <code>Redacted</code>; blocked from logs, errors, and <code>schemaEncode</code> (<code>secret/001</code>).</td></tr><tr><td>declassify(secretValue)</td><td>Explicitly unwrap one <code>secret</code> value to its base type; tracked transitively for <code>forbidDeclassify</code>, <code>--matrix</code> (<code>D</code>), and <code>effektive diff</code>.</td></tr><tr><td>[export] lifecycle Name { initial A; A -&gt; B; terminal B }</td><td>Declare a zero-runtime-cost verified state machine over local <code>tagged type</code> states; proves reachability, liveness, guard satisfiability, and transition authority (<code>lifecycle/001</code>–<code>005</code>).</td></tr><tr><td>type Name = T where value =&gt; predicate</td><td>Add a checked concrete predicate to an identity or tagged record.</td></tr><tr><td>map, filter, fold</td><td>Traverse arrays or streams with optional map concurrency. An effectful callback or concurrency option gives the call effect execution mode.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Source form</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>A fails E with R</td><td>A function succeeds with A, can fail with E, and requires R. The compiler infers an omitted fails E from the body.</td></tr><tr><td>(x: A): B ~&gt; body</td><td>A function that runs effects. A pure function uses <code>=&gt;</code>. The compiler checks the arrow against the body.</td></tr><tr><td>fail(ErrorName({ fields }))</td><td>End the normal path with one declared error value.</td></tr><tr><td>match value { Some(x) =&gt; ..., None =&gt; ... }</td><td>Inspect an option with complete coverage.</td></tr><tr><td>try { expression } catch { ErrorName(e) =&gt; ... }</td><td>Handle matching typed failures from one protected expression.</td></tr><tr><td>f(value, a)</td><td>Call f with value and a.</td></tr><tr><td>retry(op(), { times: 2 })</td><td>Run one attempt and permit two additional attempts for readonly or idempotent operations.</td></tr><tr><td>{ ...record, field: value }</td><td>Create a record with one immutable update.</td></tr><tr><td>type Name = T</td><td>Declare a type. It has identity by name unless T is a non-literal union or a bare name.</td></tr><tr><td>[export] [sealed] tagged type Name = { fields }</td><td>Declare a record with a runtime tag. Optional modifiers use the shown order.</td></tr><tr><td>[export] [sealed] secret type Name = T</td><td>Declare an opaque data-only secret type backed by Effect <code>Redacted</code>; blocked from logs, errors, and <code>schemaEncode</code> (<code>secret/001</code>).</td></tr><tr><td>declassify(secretValue)</td><td>Explicitly unwrap one <code>secret</code> value to its base type; tracked transitively for <code>forbidDeclassify</code>, <code>--matrix</code> (<code>D</code>), and <code>effektive diff</code>.</td></tr><tr><td>[export] lifecycle Name { initial A; A -&gt; B; terminal B }</td><td>Declare a zero-runtime-cost verified state machine over local <code>tagged type</code> states; proves reachability, liveness, guard satisfiability, and transition authority (<code>lifecycle/001</code>–<code>005</code>).</td></tr><tr><td>type Name = T where (value) =&gt; predicate &quot;msg&quot;</td><td>Add a checked integer, finite-float, or tag/boolean predicate (and optional message) to a nominal identity, stacked base, or tagged record; rejects uninhabited predicates (<code>declaration/023</code>).</td></tr><tr><td>parse(value) / parse&lt;T&gt;(value)</td><td>Synchronously validate a typed value into <code>Option&lt;T&gt;</code> via <code>Schema.is</code> without casts, enforcing <code>sealed/001</code> and <code>lifecycle/005</code>.</td></tr><tr><td>map, filter, filterMap, fold, first, last, reduce1</td><td>Traverse and reduce arrays (and Stream for <code>map</code>); <code>filterMap</code> keeps <code>Some</code> results, and <code>first</code>/<code>last</code>/<code>reduce1</code> prove <code>len(xs) &gt; 0</code> statically without <code>Option</code>.</td></tr></tbody></table></div>
 <p>The IR resolves every reference to a stable identity. It separates ordinary calls from service operations. It preserves retry, catch, constructions of types with identity, and source positions as explicit nodes.</p>
 <p>Acceptance fixtures must cover evaluation order, branch selection, failure propagation, contract rejection, closure deferral, retry, and service resolution.</p>
 <aside class="exercise"><h3>Exercise</h3><p>Why does the independent validator recompute types, effects, and refinement obligations?</p><details><summary>Show the answer</summary><p>A payload can contain inconsistent annotations or forged certificates. Reconstruction checks each contract and proof against the IR.</p></details></aside>
@@ -1474,4 +1610,4 @@ deno task effektive test . --seed 42 --samples 12</code></pre></figure>
 <p>The <a href="effektive-examples/order-lifecycle/README.md">runnable order lifecycle</a> is a witness for type identity. It is not a gate application. Its source in <a href="effektive-examples/order-lifecycle/contracts.eff">contracts.eff</a> explicitly declares four tagged states and five tagged pricing rules. The source matches each variant by name and prices a recursive rule tree. It decodes JSON through an untagged record type. Eleven <a href="effektive-examples/order-lifecycle/checks.ts">Order lifecycle runtime checks</a> cover each transition, the InvalidTransition failure, pricing, decoding and the encoded tag.</p>
 <p>Separate release checks now cover editor references, rename, completion, semantic tokens and contract quick fixes, a bundled local CLI and VSIX, and installed editor startup, save and restart. The playground passed automated keyboard and error-recovery checks at 375, 720 and 1280 pixels. The service workflow has seven <a href="effektive-examples/service-workflow/integration_checks.ts">real loopback HTTP and SQLite checks</a> for persistence, failures, rollback, cancellation and connection close. Full M1/M3/M4 release measurements meet the existing 100 ms p90 diagnostics budget on the large synthetic project and include 10,000 distinct edits across three open documents. These finite memory observations establish no bound. The user’s manual editor and playground acceptance remains pending. These additions change no source forms or package-interoperability deferral.</p>
 <p>The earlier host entry illustration imports a layer and does not show its implementation. The Core 1 showcase source passes the compiler, independent IR validator, and strict checking of emitted TypeScript; these checks do not prove runtime equivalence.</p><nav class="section-nav" aria-label="Navigation for section 11"><a href="#core1-showcase">Previous: Core 1 in practice</a><a href="effektive-spec.html">Read the specification</a></nav></section>
-<div class="document-note"><p>Language core 1. Design draft 0.94. December 12, 2026.</p></div></article></div></main><footer class="footer"><div class="footer-top"><div><a class="button" href="effektive-spec.html">Read the specification <span class="arrow-out" aria-hidden="true">↑</span></a></div><nav aria-label="Source files"><a href="typed-ir.ts">Typed IR model</a><a href="effektive-validation.txt">Validation scope</a><a href="fonts/OFL.txt">Font license</a><a href="#top">Back to top</a></nav></div><div class="footer-name" aria-hidden="true">Effektive.</div></footer></body></html>
+<div class="document-note"><p>Language core 1. Design draft 0.95. December 12, 2026.</p></div></article></div></main><footer class="footer"><div class="footer-top"><div><a class="button" href="effektive-spec.html">Read the specification <span class="arrow-out" aria-hidden="true">↑</span></a></div><nav aria-label="Source files"><a href="typed-ir.ts">Typed IR model</a><a href="effektive-validation.txt">Validation scope</a><a href="fonts/OFL.txt">Font license</a><a href="#top">Back to top</a></nav></div><div class="footer-name" aria-hidden="true">Effektive.</div></footer></body></html>
