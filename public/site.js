@@ -20,6 +20,7 @@
     "idempotent",
     "import",
     "int",
+    "lifecycle",
     "match",
     "never",
     "new",
@@ -150,6 +151,14 @@ const activeNames = (): Effect.Effect<
     return /^[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*\(/.test(source.slice(end));
   };
 
+  const isLifecycleClauseKeyword = (source, start, end) => {
+    const word = source.slice(start, end);
+    if (word !== "initial" && word !== "terminal") return false;
+    const lineStart = source.lastIndexOf("\n", start - 1) + 1;
+    if (!/(?:^|[;{])\s*$/.test(source.slice(lineStart, start))) return false;
+    return /^[ \t]+[A-Z][A-Za-z0-9_$]*/.test(source.slice(end));
+  };
+
   // The gutter is a sibling of the code, so Copy and textContent never include the numbers.
   const numberLines = (code) => {
     const pre = code.parentElement;
@@ -214,7 +223,8 @@ const activeNames = (): Effect.Effect<
         if (
           keywordNames.has(source.slice(index, end)) ||
           isServiceImportKeyword(source, index, end) ||
-          isServiceMethodModifier(source, index, end)
+          isServiceMethodModifier(source, index, end) ||
+          isLifecycleClauseKeyword(source, index, end)
         ) {
           className = "syntax-keyword";
         }
