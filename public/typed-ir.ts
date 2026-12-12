@@ -4,6 +4,9 @@
 /** An integer written without a precision-losing JavaScript number. */
 export type DecimalInteger = string;
 
+/** A canonical finite JavaScript number spelling (`-0` normalized to `"0"`). */
+export type DecimalNumber = string;
+
 /** A value that an input predicate can compare. */
 export type Term =
   | { readonly kind: "zero" }
@@ -21,12 +24,26 @@ export type Predicate =
   | { readonly kind: "and"; readonly operands: readonly Predicate[] }
   | { readonly kind: "or"; readonly operands: readonly Predicate[] }
   | { readonly kind: "not"; readonly operand: Predicate }
-  /** `left - right <= maximum`. */
+  /** `left - right <= maximum` (exact integer difference). */
   | {
     readonly kind: "difference";
     readonly left: Term;
     readonly right: Term;
     readonly maximum: DecimalInteger;
+  }
+  /** `left - right <= maximum` (or `< maximum` when `strict`) over finite IEEE-754 numbers. */
+  | {
+    readonly kind: "real-difference";
+    readonly left: Term;
+    readonly right: Term;
+    readonly maximum: DecimalNumber;
+    readonly strict: boolean;
+  }
+  /** Discrete equality against a literal string or boolean (`path: []` means the input value). */
+  | {
+    readonly kind: "equals-literal";
+    readonly path: readonly string[];
+    readonly value: string | boolean;
   };
 
 export type UnsatProof =
@@ -35,6 +52,15 @@ export type UnsatProof =
   | {
     readonly kind: "negative-cycle";
     readonly constraints: readonly number[];
+  }
+  | {
+    readonly kind: "real-negative-cycle";
+    readonly constraints: readonly number[];
+  }
+  | {
+    readonly kind: "literal-conflict";
+    readonly left: number;
+    readonly right: number;
   };
 
 export type ProofCertificate = {
