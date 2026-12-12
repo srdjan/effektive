@@ -57,7 +57,7 @@
     rename: {
       source: `export const rename = (id: UserId, name: Name): User with Users.find | Users.save ~> {
   const user = getUser(id)
-  const renamed = { ...user, name }
+  const renamed = { ...user, name: name }
   Users.save(renamed)
   renamed
 }`,

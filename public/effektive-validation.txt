@@ -2622,3 +2622,17 @@ One new Effektive example builds with the current compiler through its command-l
 The build reports 0 diagnostics. The Effect-TS panel is the emitted TypeScript of that build, with the export keywords and the header removed.
 The new Effect-TS panel is checked for types only. No runtime equivalence check is claimed for it.
 No browser check is claimed for this change.
+
+
+Drafts 0.92 through 0.94 (IR versions 14 through 16), December 12, 2026
+
+Draft 0.92 moves the IR to version 14, retires domain null and nullable binding arms in favor of Option and schemaNullable, enables structural === and !== via Equal.equals, eliminates all builtin precondition RangeError guards through compile-time refinement proofs (including get, tryInt, and SafeInt overflow elision), adds cancellation-safe race and atomic Ref checks, tracks transitive ambient Clock and Random dependencies across architecture rules, --matrix, and effektive interface/diff, hardens the host boundary with sealed phantom brands, full $hostCheck, $freeze, and effektive check --audit-host, and adds --pretty diagnostics.
+Draft 0.93 moves the IR to version 15 and adds static information-flow secrecy (secret type, deep secret/001 sink checks, declassify, forbidDeclassify, --matrix D, and Effect 4 Redacted emission).
+Draft 0.94 moves the IR to version 16 and adds statically verified lifecycle state machines (lifecycle/001 through lifecycle/005, zero runtime code emission, cross-module propagation, and SemVer diffing) plus effektive test deterministic TestClock / Random / Arbitrary replay harnesses.
+
+Both public/index.html and public/effektive-spec.html name draft 0.94 and IR version 16.
+The published typed-ir.ts model and log.ir.json fixture match IR version 16.
+The site passes 12 serving and asset-stamp tests and 78 strict Effect 4.1.2 TypeScript check units (including spec-secret-types, spec-lifecycle, book-secret-types, and book-lifecycle), with 0 missing Effect-TS tabs.
+The compiler repository tests check all 99 website example projects and code panels (build --tsc with zero unexpected diagnostics) and verify typed-ir.ts generation.
+The Effect-TS panels are hand-written illustrations checked for strict types only. No runtime equivalence check between manual panels and compiler output is claimed here.
+
