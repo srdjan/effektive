@@ -2647,3 +2647,25 @@ The site passes 12 serving and asset-stamp tests and 82 strict Effect 4.1.2 Type
 The compiler repository tests pass 103 website example and panel checks (build --tsc with zero unexpected diagnostics) and 3 IR site checks verifying typed-ir.ts and log.ir.json.
 The Effect-TS panels are hand-written illustrations checked for strict types only. No runtime equivalence check or browser rendering check is claimed here.
 
+
+Local compiler tooling update at version 0.27.0, December 13, 2026
+
+The compiler gate passes 4,203 fast tests and 546 slow tests.
+A CLI watch scenario reports a forbidden Clock dependency after an indirect edit and clears the diagnostic after repair.
+The three Chromium playground scenarios cover edit diagnostics and recovery, refinement highlighting, and the mobile editor with a long contract.
+The mobile scenario checks a 375-pixel viewport and 200% CSS zoom.
+The browser evidence covers automated Chromium checks. Manual acceptance remains pending.
+
+Coverage is 97.37% for lines, 95.54% for branches, and 99.67% for functions.
+All configured coverage floors pass.
+The targeted pruning check kills both of its two mutants.
+An isolated release fixture checks the order of static checks, coverage, and browser scenarios.
+It also checks that a failure at each stage restores all three version files byte for byte.
+
+A synthetic 512-module cold build compares 11 alternating samples after three warm-up runs.
+The median is 45.48 ms before the compiler changes and 33.68 ms after them.
+This comparison applies to the synthetic fixture.
+
+The site passes 12 serving and asset tests and 82 strict Effect 4.1.2 TypeScript units.
+Every Effektive example has an Effect-TS panel.
+Local Chromium checks at 390 and 1280 pixels confirm that the book shows the playground guide and the specification links to this report from the new history entry.
