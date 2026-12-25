@@ -13,7 +13,7 @@ const findOrder = (id: OrderId) ~>
   }
 
 const chargeOrder = (order: Order) ~> {
-  retry(Payments.charge(order.totalCents), { times: 2 })
+  retry(Payments.charge(order.id, order.totalCents), { times: 2 })
   order
 }
 

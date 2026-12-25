@@ -17,5 +17,5 @@ export service Orders {
 }
 
 export service Payments {
-  idempotent charge(amount: Cents): ChargeId fails PaymentDeclined
+  idempotent charge(order: OrderId, amount: Cents): ChargeId fails PaymentDeclined
 }

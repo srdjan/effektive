@@ -1871,7 +1871,7 @@ export service Orders {
 }
 
 export service Payments {
-  idempotent charge(amount: Cents): ChargeId fails PaymentDeclined
+  idempotent charge(order: OrderId, amount: Cents): ChargeId fails PaymentDeclined
 }
 
 // pay.eff
@@ -1890,7 +1890,7 @@ const findOrder = (id: OrderId) ~&gt;
   }
 
 const chargeOrder = (order: Order) ~&gt; {
-  retry(Payments.charge(order.totalCents), { times: 2 })
+  retry(Payments.charge(order.id, order.totalCents), { times: 2 })
   order
 }
 
@@ -1945,7 +1945,7 @@ class Orders extends Context.Service&lt;Orders, {
 }&gt;()(&quot;Orders&quot;) {}
 
 class Payments extends Context.Service&lt;Payments, {
-  readonly charge: (amount: Cents) =&gt; Effect.Effect&lt;
+  readonly charge: (order: OrderId, amount: Cents) =&gt; Effect.Effect&lt;
     ChargeId,
     PaymentDeclined
   &gt;
@@ -1970,7 +1970,7 @@ const chargeOrder = (order: Order): Effect.Effect&lt;
 &gt; =&gt; Effect.map(
   Effect.retry(
     Effect.suspend(() =&gt;
-      Payments.use((payments) =&gt; payments.charge(order.totalCents))
+      Payments.use((payments) =&gt; payments.charge(order.id, order.totalCents))
     ),
     { times: 2 }
   ),
