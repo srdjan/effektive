@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:03.800
+A gateway takes the money. The reply is lost.
+
+00:00:03.800 --> 00:00:07.200
+The retry charges the customer again.
+
+00:00:07.200 --> 00:00:10.800
+Strict Effect TypeScript accepts this code.
+
+00:00:10.800 --> 00:00:14.000
+Write the same retry in Effektive.
+
+00:00:14.000 --> 00:00:18.400
+The compiler refuses it.
+
+00:00:18.400 --> 00:00:21.800
+Nothing declares the charge safe to repeat.
+
+00:00:21.800 --> 00:00:26.000
+If each order is charged once, declare it.
+
+00:00:26.000 --> 00:00:28.800
+The compiler accepts the retry.
+
+00:00:28.800 --> 00:00:33.000
+The output is typed Effect code.
+
+00:00:33.000 --> 00:00:36.000
+No promise, no retry.

@@ -72,7 +72,7 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 ### Hero video
 
-- The front page has no video now. The 2026-12-07 recording shows `imports Users from`, which the compiler refuses. These rules apply to the next recording.
+- The video shows the same defect as the headline. Each line of code, result, and compiler message in it comes from a real run. Record it again when the syntax or the message changes.
 - `.hero-video` closes the hero on the `--ink` band, with the gutter at each side and 40px below, or 28px below 520px.
 - The video has `position: relative`, so the `--ink` fill of the hero `h1` does not paint over it. That fill also paints the gutters, which are margins of the video.
 - A 1px white outline at 10% opacity, drawn just inside the edge, separates the dark poster from the band.
