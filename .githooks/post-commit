@@ -8,7 +8,7 @@ if [ -f "$marker" ]; then
   marker_version=$(cat "$marker" 2>/dev/null || true)
   head_version=$(git show HEAD:deno.json 2>/dev/null | sed -n 's/^  "version": "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)".*$/\1/p' | head -n 1)
   if [ -n "$marker_version" ] && [ "$marker_version" = "$head_version" ]; then
-    git reset -q -- public/index.html public/effektive-spec.html
+    git reset -q -- public/index.html public/effektive-spec.html public/payment-defects.html
   fi
   rm -f "$marker"
 fi

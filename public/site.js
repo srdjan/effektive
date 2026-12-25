@@ -1036,6 +1036,8 @@ const activeNames = (): Effect.Effect<
       ),
     ).filter((link) =>
       !link.hasAttribute("download") &&
+      // A playground link names its file in the fragment and opens a page.
+      link.hash === "" &&
       !link.getAttribute("href").startsWith("fonts/")
     );
     if (links.length === 0 || typeof HTMLDialogElement !== "function") return;

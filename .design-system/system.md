@@ -60,10 +60,15 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 ### Hero headline
 
+- The `--ink` band starts 1em below the top of the `h1`, so the descender in the first line stays visible.
 - The hero star pulses at random intervals between 2 and 5 seconds. Each pulse scales to 125% and returns over 700ms.
 - The star stops pulsing when the page is hidden or reduced motion is enabled.
 - The second line of the `h1` drifts down by up to 20px while the hero scrolls out. The band then covers its descenders.
 - The drift timeline is `view(block 0px)`. The default `view()` inset takes `scroll-padding-top` from `html`, so the drift starts before any scroll and cuts the descenders at rest.
+
+### Defects page
+
+- The hero of `payment-defects.html` holds the headline, the subtitle, and the code. The headline is clamp(40px, 7vw, 84px), so the code starts in the first view.
 
 ### Hero video
 
@@ -77,6 +82,8 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 - `figure.code` holds a caption, Copy, an Effektive tab, and an Effect-TS tab.
 - Below a 36rem container width, the caption stacks. Copy then starts on the caption edge.
+- A figure without `data-tabs` shows its panels one below the other, each with its label. Use it when the reader must compare the panels.
+- `pre.diagnostic` wraps, so a phone shows the full compiler message.
 
 ### Contract explorer
 
@@ -92,6 +99,7 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 
 - While a source file loads, its link dims to 55% opacity after 150ms.
 - The drawer adds one history entry while it is open, so Back closes it.
+- The drawer ignores a link with a fragment, such as `playground/#pay.eff`.
 
 ### Heading links
 
@@ -139,3 +147,4 @@ Spacing uses an 8px base. The gutter is 32px, 24px below 800px, and 20px below 5
 | The second hero line keeps at least 6px from the band edge | At 48px type, .06em touched the edge | 2026-10-23 |
 | No photographs or video | A language reference has no honest subject for them | 2026-10-23 |
 | Keep the ✳︎ hero spark | It is a text-presentation glyph, not an emoji. The inspector flag is a false positive | 2026-10-23 |
+| The front page leads with the double charge, and `payment-defects.html` shows it | The defects that strict Effect TypeScript accepts are the measured difference | 2026-12-25 |

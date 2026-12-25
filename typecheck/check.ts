@@ -1,13 +1,14 @@
 // Type-check harness for the Effect-TS panels on the documentation pages.
 //
 // The harness reads the Effect-TS panels from public/index.html,
-// public/effektive-spec.html, and the contract explorer in public/site.js.
+// public/effektive-spec.html, public/payment-defects.html, and the contract
+// explorer in public/site.js.
 // It builds one TypeScript file for each unit and runs `deno check` over all
 // units.
 //
 // Usage:
 //   deno run --allow-read --allow-write --allow-run typecheck/check.ts \
-//     [--page index|spec|all] [--strict]
+//     [--page index|spec|defects|all] [--strict]
 
 type Result<T, E> = { readonly ok: true; readonly value: T } | {
   readonly ok: false;
@@ -17,7 +18,7 @@ type Result<T, E> = { readonly ok: true; readonly value: T } | {
 const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
 const fail = <E>(error: E): Result<never, E> => ({ ok: false, error });
 
-type PageName = "index" | "spec";
+type PageName = "index" | "spec" | "defects";
 type PageFilter = PageName | "all";
 
 type Panel = {
@@ -194,17 +195,28 @@ const scanExplorer = (
 
 const load = async (): Promise<Result<Loaded, string[]>> => {
   const errors: string[] = [];
-  const [indexHtml, specHtml, siteJs] = await Promise.all([
+  const [indexHtml, specHtml, defectsHtml, siteJs] = await Promise.all([
     Deno.readTextFile(rootPath("public/index.html")),
     Deno.readTextFile(rootPath("public/effektive-spec.html")),
+    Deno.readTextFile(rootPath("public/payment-defects.html")),
     Deno.readTextFile(rootPath("public/site.js")),
   ]);
   const index = scanPage("index", "public/index.html", indexHtml, errors);
   const spec = scanPage("spec", "public/effektive-spec.html", specHtml, errors);
+  const defects = scanPage(
+    "defects",
+    "public/payment-defects.html",
+    defectsHtml,
+    errors,
+  );
 
-  const panels: Panel[] = [...index.panels, ...spec.panels];
+  const panels: Panel[] = [
+    ...index.panels,
+    ...spec.panels,
+    ...defects.panels,
+  ];
   const requiresByUnit = new Map<string, string[]>();
-  for (const scan of [index, spec]) {
+  for (const scan of [index, spec, defects]) {
     for (const [unit, list] of scan.requires) {
       requiresByUnit.set(unit, [...(requiresByUnit.get(unit) ?? []), ...list]);
     }
@@ -277,7 +289,7 @@ const load = async (): Promise<Result<Loaded, string[]>> => {
   return ok({
     byId,
     units: [...units.values()],
-    missing: [...index.missing, ...spec.missing],
+    missing: [...index.missing, ...spec.missing, ...defects.missing],
   });
 };
 
@@ -364,8 +376,11 @@ const parseArguments = (args: readonly string[]): Result<Options, string> => {
       strict = true;
     } else if (argument === "--page") {
       const value = args[position + 1];
-      if (value !== "index" && value !== "spec" && value !== "all") {
-        return fail("--page needs one of: index, spec, all");
+      if (
+        value !== "index" && value !== "spec" && value !== "defects" &&
+        value !== "all"
+      ) {
+        return fail("--page needs one of: index, spec, defects, all");
       }
       page = value;
       position += 1;
@@ -447,7 +462,7 @@ const main = async (): Promise<number> => {
   console.log(
     `Missing: ${missing.length} Effektive blocks have no Effect-TS panel (book ${
       byPage("index")
-    }, spec ${byPage("spec")}).`,
+    }, spec ${byPage("spec")}, defects ${byPage("defects")}).`,
   );
   for (const block of missing) console.log(`  ${block.origin}`);
 
