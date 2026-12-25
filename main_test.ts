@@ -79,8 +79,12 @@ Deno.test("sets cache lifetimes for assets but not for pages", async () => {
     ["/site.js", "public, max-age=3600"],
     ["/fonts/bricolage-grotesque-latin.woff2", "public, max-age=2592000"],
     ["/media/demo-20261207-arrow.av1.mp4", "public, max-age=2592000"],
+    // The playground files have no version in their address.
+    ["/playground/app.js", "public, max-age=0"],
+    ["/playground/examples.json", "public, max-age=0"],
     ["/", null],
     ["/effektive-spec.html", null],
+    ["/payment-defects.html", null],
   ];
   for (const [path, cacheControl] of expected) {
     const response = await get(path);
@@ -99,6 +103,19 @@ Deno.test("passes a not-modified response through without a body", async () => {
   });
   assertEquals(response.status, 304);
   assertEquals(response.headers.get("content-encoding"), null);
+});
+
+Deno.test("serves the playground page and its files", async () => {
+  const page = await get("/playground/");
+  assertEquals(page.status, 200);
+  const html = await page.text();
+  for (const [, file] of html.matchAll(/(?:href|src)="([\w.]+)"/g)) {
+    const response = await get(`/playground/${file}`);
+    assertEquals(response.status, 200, file);
+    await response.body?.cancel();
+  }
+  const examples = await (await get("/playground/examples.json")).json();
+  assertEquals(typeof examples["pay.eff"], "string");
 });
 
 Deno.test("does not cache a missing file", async () => {

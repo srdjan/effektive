@@ -30,13 +30,17 @@ To preview the site locally, run `deno task dev` and open `http://localhost:8787
 
 ## Check the site
 
-Each Effektive example on both pages has an Effect-TS tab. Run `deno task typecheck` to check every Effect-TS translation against Effect 4.1.2 under strict settings. The check fails when an Effektive example has no Effect-TS tab. Run `deno task test` to test the server in `main.ts`.
+Each Effektive example on the pages has an Effect-TS tab. Run `deno task typecheck` to check every Effect-TS translation against Effect 4.1.2 under strict settings. The check fails when an Effektive example has no Effect-TS tab. Run `deno task test` to test the server in `main.ts`.
 
 ## Publish a CSS or JavaScript change
 
-The `deno task stamp` task copies the `version` from `deno.json` into the `site.css` and `site.js` links of both pages. The server caches these assets for one hour, so a new version gives returning readers new asset URLs. To publish a CSS or JavaScript change at once, increase the version in `deno.json` and then run `deno task stamp`. `deno task test` fails when a page link does not match `deno.json`.
+The `deno task stamp` task copies the `version` from `deno.json` into the `site.css` and `site.js` links of the pages. The server caches these assets for one hour, so a new version gives returning readers new asset URLs. To publish a CSS or JavaScript change at once, increase the version in `deno.json` and then run `deno task stamp`. `deno task test` fails when a page link does not match `deno.json`.
 
-The pre-commit hook in `.githooks/` runs `deno task stamp` when a commit changes the version, and stages both pages. Each clone activates the hooks once with `git config core.hooksPath .githooks`.
+The pre-commit hook in `.githooks/` runs `deno task stamp` when a commit changes the version, and stages the pages. Each clone activates the hooks once with `git config core.hooksPath .githooks`.
+
+## Update the playground
+
+The files in `public/playground/` are the build output of the playground in the effektive-lang repository. Do not edit them here. To update them, keep that repository beside this one as `../effektive-lang` and run `deno task playground`. The task replaces the directory.
 
 ## Deploy to Deno Deploy
 

@@ -1,0 +1,699 @@
+/*
+  The playground page, drawn as an editor workbench. The base rules are the
+  phone layout. `@media (min-width: 720px)` adds the two editor groups and the
+  Problems panel. `@media (min-width: 1024px)` turns the file tabs into a
+  vertical explorer. `src/app.ts` uses the same queries through `matchMedia`.
+
+  Orange is a fill under navy text, a line, or an outline on the navy surfaces.
+  It is never text on a light surface.
+*/
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --accent: #f7941d;
+  --accent-ink: #1f2b4d;
+  /* Chrome surfaces and their text. */
+  --deck: #0d1426;
+  --well: #111a2e;
+  --rule: rgba(244, 244, 242, 0.08);
+  --deck-ink: #f4f4f2;
+  --deck-muted: #aab3c6;
+  --hover: rgba(244, 244, 242, 0.05);
+  /* The editor panes. `src/editor.ts` reads these tokens. */
+  --code-bg: #141d34;
+  --code-ink: #f4f4f2;
+  --code-keyword: #b6c9f0;
+  --code-string: #d4dfbc;
+  --code-comment: #aab3c6;
+  /* Tokens of this page. Each reaches 4.5:1 against --code-bg. */
+  --code-builtin: #f7b267;
+  --code-type: #8fd3c8;
+  --code-number: #f4a6b7;
+  --code-operator: #d6dcec;
+  --code-effect-arrow: #d2b4ff;
+  /* The error underline. It reaches 3:1 against --code-bg. */
+  --code-error: #ff8a8a;
+  --code-raised: #1f2b4d;
+  --code-selection: #2b3a62;
+  --code-active-line: rgba(244, 244, 242, 0.06);
+  --font: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* 16 px on a phone, so iOS does not zoom into the editor. 14 px from 720 px. */
+  --code-size: 1rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--deck);
+  color: var(--deck-ink);
+  font: 400 16px/1.5 var(--font);
+  font-optical-sizing: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* Grid areas. They apply from 720 px, where `body` is a grid. */
+
+noscript {
+  grid-area: error;
+  display: block;
+  padding: 1rem;
+  background: var(--deck);
+  color: var(--deck-ink);
+}
+
+.topbar {
+  grid-area: title;
+}
+
+#loading {
+  grid-area: loading;
+}
+
+.error-region {
+  grid-area: error;
+}
+
+#files {
+  grid-area: files;
+}
+
+main {
+  grid-area: main;
+}
+
+.statusbar {
+  grid-area: status;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Title bar */
+
+.topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0 1.25rem;
+  padding-inline: 1rem;
+  border-block-end: 1px solid var(--rule);
+  background: var(--deck);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.topbar h1 span {
+  color: var(--deck-muted);
+  font-weight: 400;
+}
+
+.book-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  color: var(--deck-muted);
+  font-size: 0.9375rem;
+}
+
+@media (hover: hover) {
+  .book-link:hover {
+    color: var(--deck-ink);
+  }
+}
+
+#loading {
+  margin: 0;
+  padding: 1rem;
+  color: var(--deck-muted);
+}
+
+/* Error region: an orange bar at the start edge. The bar is a fill. */
+
+.error-region {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  border-inline-start: 6px solid var(--accent);
+  background: var(--deck);
+  color: var(--deck-ink);
+}
+
+.error-region p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.error-region a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Tabs: the file tabs and the view switch. The selected tab has a 2 px line. */
+
+nav {
+  flex: none;
+  background: var(--deck);
+}
+
+[role="tablist"] {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-color: var(--deck-muted) var(--deck);
+  scrollbar-width: thin;
+}
+
+/* `position: relative` keeps the `.sr-only` badge label inside the scrolling
+   tablist. Without it, the label widens the document at 375 pixels. */
+[role="tab"] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 1rem;
+  background: var(--deck);
+  color: var(--deck-muted);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--deck-ink);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+[role="tab"]:focus-visible,
+.problem:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Hover feedback for the tabs and the problem rows. These controls are used
+   often, so they get a short color change and no scale on press. */
+[role="tab"],
+.problem {
+  transition-property: background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+@media (hover: hover) {
+  [role="tab"]:hover,
+  .problem:hover {
+    background: var(--hover);
+    color: var(--deck-ink);
+  }
+}
+
+#files {
+  border-block-end: 1px solid var(--rule);
+}
+
+.tab-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* The phone view switch: a bottom bar of three equal tabs. */
+
+#views {
+  border-block-start: 1px solid var(--rule);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+#views [role="tab"] {
+  flex: 1;
+  justify-content: center;
+  min-height: 52px;
+}
+
+#views [role="tab"][aria-selected="true"]::after {
+  inset-block: 0 auto;
+}
+
+/* Regions */
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.region {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--deck);
+}
+
+/* The view switch names the region, so the heading is for screen readers. */
+.region > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+
+.pane .cm-editor {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Chromium matches :focus-visible on pointer clicks inside contenteditable.
+   CodeMirror toggles .keyboard-focus explicitly for keyboard entry instead.
+   A positioned ::after overlay paints above .cm-editor and .cm-gutters, which
+   otherwise cover an inset outline on .pane, while staying under tooltips. */
+.pane .cm-content:focus-visible {
+  outline: none;
+}
+
+.pane.keyboard-focus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#source-pane .cm-tooltip,
+#source-pane .cm-tooltip-hover {
+  width: max-content;
+  max-width: min(36rem, calc(100% - 16px));
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#problems-region {
+  background: var(--well);
+}
+
+.problems {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#problems:empty,
+#problems:not(:empty) + #no-problems {
+  display: none;
+}
+
+.problem {
+  display: block;
+  inline-size: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-block-end: 1px solid var(--rule);
+  background: transparent;
+  color: var(--deck-ink);
+  font-size: 0.9375rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.problem-where,
+.problem-code {
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+}
+
+.problem-where::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--code-error);
+}
+
+.problem-code {
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  color: var(--deck-muted);
+}
+
+.stale-banner {
+  flex: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.pane-message {
+  flex: 1;
+  margin: 0;
+  padding: 1rem;
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+
+/* Status bar: a quiet chrome line reserving orange for active signals. */
+
+.statusbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.25rem 0.75rem;
+  border-block-start: 1px solid var(--rule);
+  background: var(--deck);
+  color: var(--deck-muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+main[hidden] + .statusbar {
+  display: none;
+}
+
+.statusbar p {
+  margin: 0;
+}
+
+#cursor-position,
+#saving,
+#status {
+  white-space: nowrap;
+}
+
+#saving {
+  display: none;
+}
+
+.cursor-line {
+  flex: 1 1 12rem;
+  min-width: 0;
+  color: var(--deck-ink);
+  font-family: var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+@media (width < 720px) {
+  .cursor-line {
+    order: 1;
+    flex-basis: 100%;
+    block-size: 2lh;
+    overflow: auto;
+  }
+}
+
+#status {
+  margin-inline-start: auto;
+}
+
+/* Wide layout: two editor groups side by side, Problems below both. */
+
+@media (min-width: 720px) {
+  :root {
+    --code-size: 0.875rem;
+  }
+
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "title" "loading" "error" "files" "main" "status";
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The problems take only their content, so the code fills the rest. */
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  #source-region {
+    grid-area: 1 / 1;
+  }
+
+  #output-region {
+    grid-area: 1 / 2;
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  #problems-region {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #problems-region:has(> #problems:empty),
+  #views,
+  .cursor-line:empty {
+    display: none;
+  }
+
+  .problems {
+    max-block-size: 11rem;
+  }
+
+  /* Quiet pane title bars; the file list owns the orange active mark. */
+  .region > h2 {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    width: auto;
+    height: 30px;
+    margin: 0;
+    padding-inline: 1rem;
+    overflow: visible;
+    clip-path: none;
+    border-block-end: 1px solid var(--rule);
+    background: var(--well);
+    color: var(--deck-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  #problems-region > h2 {
+    border-block-start: 1px solid var(--rule);
+    background: var(--deck);
+    color: var(--deck-ink);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* On tablet, #files sits right above #source-region showing the active file,
+     so #source-title displays "Source" while keeping the full name for AT. */
+  #source-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .statusbar {
+    flex-wrap: nowrap;
+    block-size: 28px;
+    padding-inline: 1rem;
+    padding-block: 0;
+  }
+
+  #saving {
+    display: block;
+  }
+
+  .cursor-line {
+    flex-basis: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Explorer: the file tabs become a vertical list left of the editors. */
+
+@media (min-width: 1024px) {
+  body {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title" "loading loading" "error error" "files main"
+      "status status";
+  }
+
+  #files {
+    overflow-y: auto;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--rule);
+  }
+
+  #file-tabs {
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  #file-tabs [role="tab"] {
+    justify-content: flex-start;
+    inline-size: 100%;
+  }
+
+  #file-tabs [role="tab"][aria-selected="true"] {
+    background: var(--code-selection);
+  }
+
+  #file-tabs [role="tab"][aria-selected="true"]::after {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    inline-size: 2px;
+    block-size: auto;
+  }
+
+  #file-tabs .badge {
+    margin-inline-start: auto;
+  }
+
+  #source-title > .source-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #source-file {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
