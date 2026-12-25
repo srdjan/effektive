@@ -1,6 +1,6 @@
 # Effektive
 
-Effektive is a friendly language that transpiles to [Effect-TS](https://effect.website), version 4. Inspired by https://forma-lang.com/effect. Each function contract names its result, its expected failures, and the services that it uses. The transpiler turns that contract into an `Effect.Effect<A, E, R>` type.
+Effektive is a friendly programming language that transpiles to [Effect-TS](https://effect.website), version 4. Inspired by https://forma-lang.com/effect. Each function contract names its result, its expected failures, and the services that it uses. The transpiler turns that contract into an `Effect.Effect<A, E, R>` type.
 
 The transpiler targets selected `effect` core modules, including `Effect`, `Context`, `Layer`, `Option`, `Schema`, `Stream`, `Sink`, and `Schedule`. It also uses selected ecosystem modules through typed host adapters:
 
